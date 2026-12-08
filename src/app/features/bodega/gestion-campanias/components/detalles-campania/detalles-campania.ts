@@ -72,7 +72,7 @@ export class DetallesCampania implements OnInit {
 
   constructor() {
     this.form = this.fb.group({
-      NombreCampania: ['', Validators.required],
+      NombreCampania: [{ value: '', disabled: true }],
       FechaDesde: ['', Validators.required],
       FechaHasta: ['', Validators.required]
     });
@@ -248,7 +248,7 @@ export class DetallesCampania implements OnInit {
     const fh = this.form.value.FechaHasta;
 
     const datos = {
-      NombreCampania: this.form.value.NombreCampania,
+      NombreCampania: this.campania.NOMBRE,
       FechaDesde: fd ? formatDate(fd, 'yyyy-MM-dd', 'en-US') : '',
       FechaHasta: fh ? formatDate(fh, 'yyyy-MM-dd', 'en-US') : ''
     };

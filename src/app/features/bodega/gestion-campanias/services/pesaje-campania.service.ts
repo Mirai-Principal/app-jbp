@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { GetUrlEndpointService } from '../../../../core/services/get-url-endpoint.service';
-import { Campania, CampaniaDetalles, ST_ComponentesMsg } from '../models/models';
+import { Campania, CampaniaDetalles, ST_ComponentesMsg, ArticuloBusqueda } from '../models/models';
 
 
 @Injectable({
@@ -66,5 +66,10 @@ export class PesajeCampaniaService {
   buscarCampaniaPorFechas(fechaInicio: string, fechaFin: string): Observable<Campania[]> {
     const url = `${this.getUrlEndpointService.backend_api}/of/campania/find/${fechaInicio}/${fechaFin}`;
     return this.http.get<Campania[]>(url);
+  }
+
+  articulosFind(search: string): Observable<ArticuloBusqueda[]> {
+    const url = `${this.getUrlEndpointService.backend_api}/bodega/articulosFind/${encodeURIComponent(search)}`;
+    return this.http.get<ArticuloBusqueda[]>(url);
   }
 }

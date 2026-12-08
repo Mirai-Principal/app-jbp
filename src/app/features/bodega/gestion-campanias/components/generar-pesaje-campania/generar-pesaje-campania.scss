@@ -138,3 +138,39 @@ app-table {
     overflow-x: auto;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 }
+
+.search-spinner {
+    margin-right: 8px;
+}
+
+.articulo-mat-option {
+    height: auto;
+    min-height: 44px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.articulo-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.35;
+    width: 100%;
+    white-space: normal;
+
+    .articulo-codigo {
+        font-weight: 600;
+        color: $primary;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .articulo-nombre {
+        color: $gray-800;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        flex: 1;
+        min-width: 0;
+    }
+}

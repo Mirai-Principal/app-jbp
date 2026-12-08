@@ -1,9 +1,11 @@
-import { Component, inject, OnInit, signal, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Component, inject, OnInit, signal, Signal, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Header } from "../../../../../shared/header/header";
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { Table, TableColumn } from '../../../../../shared/table/table';
 import { Modal } from '../../../../../shared/modal/modal';
 import { CommonModule, formatDate } from '@angular/common';
@@ -16,6 +18,9 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { ButtonLoader } from "../../../../../shared/button-loader/button-loader";
 import { PesajeCampaniaService } from '../../services/pesaje-campania.service';
 import { AgregarOfModal } from '../agregar-of-modal/agregar-of-modal';
+import { ArticuloBusqueda } from '../../models/models';
+import { of, timer } from 'rxjs';
+import { catchError, distinctUntilChanged, finalize, switchMap, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-generar-pesaje-campania',
@@ -25,6 +30,8 @@ import { AgregarOfModal } from '../agregar-of-modal/agregar-of-modal';
     ReactiveFormsModule,
     MatInputModule,
     MatButtonModule,
+    MatAutocompleteModule,
+    MatProgressSpinner,
     Table,
     CommonModule,
     FormsModule,
@@ -49,6 +56,9 @@ export class GenerarPesajeCampania {
   // signals
   isLoading = signal<boolean>(false);
   isSending = signal<boolean>(false);
+  isSearchingArticulos = signal<boolean>(false);
+  hasSearchedArticulos = signal<boolean>(false);
+  articulosFiltrados!: Signal<ArticuloBusqueda[]>;
 
   form: FormGroup;
 
@@ -75,6 +85,66 @@ export class GenerarPesajeCampania {
       fechaDesde: [''],
       fechaHasta: ['']
     });
+
+    const nombreCampaniaControl = this.form.get('nombreCampania')!;
+
+    const articulos$ = nombreCampaniaControl.valueChanges.pipe(
+      distinctUntilChanged((prev, curr) => {
+        if (prev === curr) return true;
+        if (typeof prev === 'string' && typeof curr === 'string') {
+          return prev.trim() === curr.trim();
+        }
+        return false;
+      }),
+      switchMap(value => {
+        if (typeof value !== 'string') {
+          this.isSearchingArticulos.set(false);
+          this.hasSearchedArticulos.set(false);
+          return of<ArticuloBusqueda[]>([]);
+        }
+
+        const termino = value.trim();
+        if (termino.length <= 2) {
+          this.isSearchingArticulos.set(false);
+          this.hasSearchedArticulos.set(false);
+          return of<ArticuloBusqueda[]>([]);
+        }
+
+        return timer(300).pipe(
+          tap(() => {
+            this.isSearchingArticulos.set(true);
+            this.hasSearchedArticulos.set(false);
+          }),
+          switchMap(() =>
+            this.generarPesajeCampaniaService.articulosFind(termino).pipe(
+              tap(() => this.hasSearchedArticulos.set(true)),
+              catchError((err) => {
+                console.error('Error al buscar artículos:', err);
+                return of<ArticuloBusqueda[]>([]);
+              }),
+              finalize(() => this.isSearchingArticulos.set(false))
+            )
+          )
+        );
+      })
+    );
+
+    this.articulosFiltrados = toSignal(articulos$, { initialValue: [] });
+  }
+
+  displayArticulo = (value: ArticuloBusqueda | string | null): string => {
+    if (!value) return '';
+    return typeof value === 'string' ? value : value.Articulo;
+  };
+
+  getNombreCampaniaTexto(): string {
+    const raw = this.form.value.nombreCampania;
+    if (!raw) return '';
+    return typeof raw === 'string' ? raw.trim() : (raw.Articulo || '').trim();
+  }
+
+  limpiarNombreCampania(): void {
+    this.form.get('nombreCampania')?.setValue('');
   }
 
   abrirModal() {
@@ -103,7 +173,7 @@ export class GenerarPesajeCampania {
     const fh = this.form.value.fechaHasta;
 
     let datos = {
-      NombreCampania: this.form.value.nombreCampania,
+      NombreCampania: this.getNombreCampaniaTexto(),
       FechaDesde: fd ? formatDate(fd, 'yyyy-MM-dd', 'en-US') : '',
       FechaHasta: fh ? formatDate(fh, 'yyyy-MM-dd', 'en-US') : '',
       OrdenesFabricacion: this.ordenesFabricacion()

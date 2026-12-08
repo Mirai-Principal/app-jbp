@@ -9,12 +9,9 @@
         <mat-card-content>
             @if (isEditing()) {
             <form [formGroup]="form" class="info-grid">
-                <mat-form-field appearance="outline" class="info-item ">
+                <mat-form-field appearance="outline" class="info-item">
                     <mat-label>Nombre</mat-label>
                     <input matInput formControlName="NombreCampania">
-                    @if (form.get('NombreCampania')?.hasError('required') && form.get('NombreCampania')?.touched) {
-                    <mat-error>El nombre de la campaña es requerido</mat-error>
-                    }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline" class="info-item">

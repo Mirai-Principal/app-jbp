@@ -29,3 +29,8 @@ export interface ST_ComponentesMsg {
     CantidadReservada: number;
     RequierePicking: boolean;
 }
+
+export interface ArticuloBusqueda {
+    CodArticulo: string;
+    Articulo: string;
+}

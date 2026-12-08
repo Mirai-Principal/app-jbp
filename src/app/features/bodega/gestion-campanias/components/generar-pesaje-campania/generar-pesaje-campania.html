@@ -11,9 +11,32 @@
                 <div class="form-grid">
                     <!-- Nombre Campaña -->
                     <mat-form-field appearance="outline">
-                        <mat-label>Nombre Campaña</mat-label>
-                        <input matInput formControlName="nombreCampania" placeholder="Ej: Campaña Enero 2026" />
+                        <mat-label>Nombre del artículo semielaborado</mat-label>
+                        <input matInput formControlName="nombreCampania" [matAutocomplete]="autoArticulo"
+                            placeholder="Buscar artículo..." autocomplete="off" />
                         <mat-icon matPrefix>campaign</mat-icon>
+                        @if (isSearchingArticulos()) {
+                        <mat-progress-spinner matSuffix mode="indeterminate" diameter="20" strokeWidth="3"
+                            class="search-spinner"></mat-progress-spinner>
+                        } @else if (form.get('nombreCampania')?.value) {
+                        <button mat-icon-button matSuffix type="button" (click)="limpiarNombreCampania()"
+                            aria-label="Limpiar búsqueda">
+                            <mat-icon>clear</mat-icon>
+                        </button>
+                        }
+                        <mat-autocomplete #autoArticulo="matAutocomplete" [displayWith]="displayArticulo">
+                            @for (articulo of articulosFiltrados(); track articulo.CodArticulo + '-' + $index) {
+                            <mat-option class="articulo-mat-option" [value]="articulo">
+                                <div class="articulo-option">
+                                    <span class="articulo-codigo">{{ articulo.CodArticulo }}</span>
+                                    <span class="articulo-nombre">{{ articulo.Articulo }}</span>
+                                </div>
+                            </mat-option>
+                            }
+                            @if (hasSearchedArticulos() && !isSearchingArticulos() && articulosFiltrados().length === 0) {
+                            <mat-option disabled>No se encontraron artículos</mat-option>
+                            }
+                        </mat-autocomplete>
                     </mat-form-field>
 
                     <!-- Rango de Fechas -->
@@ -67,7 +90,7 @@
             <div class="footer-actions">
                 <app-button-loader [isLoading]="isSending()" [waitingText]="'Espere un momento...'"
                     text="Guardar Campaña" icon="save" color="accent" (buttonClick)="guardarCampania()"
-                    [disabled]="ordenesFabricacion().length === 0 || !form.value.nombreCampania || !form.value.fechaDesde || !form.value.fechaHasta">
+                    [disabled]="ordenesFabricacion().length === 0 || !getNombreCampaniaTexto() || !form.value.fechaDesde || !form.value.fechaHasta">
                 </app-button-loader>
             </div>
             }
