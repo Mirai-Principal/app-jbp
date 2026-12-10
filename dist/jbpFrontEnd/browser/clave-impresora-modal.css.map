@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/features/sap/clave-impresora/components/clave-impresora-modal/clave-impresora-modal.scss"],
-  "sourcesContent": ["@use '../../../../../shared/styles/colors' as *;\n\n.modal-form {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  padding-top: 8px;\n\n  .w-100 {\n    width: 100%;\n  }\n}\n\n.modal-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 8px;\n}\n"],
-  "mappings": ";AAEA,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;AACA,eAAA;;AAEA,CANF,WAME,CAAA;AACE,SAAA;;AAIJ,CAAA;AACE,WAAA;AACA,mBAAA;AACA,OAAA;AACA,cAAA;;",
-  "names": []
-}

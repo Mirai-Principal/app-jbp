@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/features/directorio-telefonico/components/contacto/contacto.scss"],
-  "sourcesContent": ["@use '../../../../shared/styles/colors' as *;\n\n.dialog-container {\n    padding: 0 16px;\n}\n\n.form-content {\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n    min-width: 400px;\n    padding-top: 24px;\n    padding-bottom: 8px;\n    max-height: 70vh;\n\n    @media (max-width: 600px) {\n        min-width: auto;\n        width: 100%;\n    }\n\n    .w-100 {\n        width: 100%;\n    }\n\n    .form-row {\n        display: flex;\n        gap: 16px;\n\n        mat-form-field {\n            flex: 1;\n        }\n\n        @media (max-width: 600px) {\n            display: block;\n\n            mat-form-field {\n                width: 100%;\n                margin-bottom: 8px;\n            }\n        }\n    }\n}\n\n.dialog-actions {\n    padding-bottom: 16px;\n    padding-right: 24px;\n}\n"],
-  "mappings": ";AAEA,CAAA;AACI,WAAA,EAAA;;AAGJ,CAAA;AACI,WAAA;AACA,kBAAA;AACA,OAAA;AACA,aAAA;AACA,eAAA;AACA,kBAAA;AACA,cAAA;;AAEA,QAAA,WAAA;AATJ,GAAA;AAUQ,eAAA;AACA,WAAA;;;AAGJ,CAdJ,aAcI,CAAA;AACI,SAAA;;AAGJ,CAlBJ,aAkBI,CAAA;AACI,WAAA;AACA,OAAA;;AAEA,CAtBR,aAsBQ,CAJJ,SAII;AACI,QAAA;;AAGJ,QAAA,WAAA;AARJ,GAlBJ,aAkBI,CAAA;AASQ,aAAA;;AAEA,GA7BZ,aA6BY,CAXR,SAWQ;AACI,WAAA;AACA,mBAAA;;;AAMhB,CAAA;AACI,kBAAA;AACA,iBAAA;;",
-  "names": []
-}
