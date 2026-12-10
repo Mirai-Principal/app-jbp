@@ -58,7 +58,7 @@ mat-card {
 }
 
 form.info-grid {
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
 
     mat-form-field {
@@ -68,6 +68,18 @@ form.info-grid {
         @media (max-width: 768px) {
             margin-bottom: 0;
         }
+    }
+
+    .full-span {
+        grid-column: 1 / -1;
+    }
+
+    .actions-row {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+        justify-content: flex-end;
     }
 
     @media (max-width: 768px) {
@@ -127,5 +139,36 @@ form.info-grid {
             max-width: 120px;
             padding: 0 8px !important;
         }
+    }
+}
+
+.estado-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+
+    &.activa {
+        background-color: $primary-alpha-10;
+        color: $primary;
+        border: 1px solid $primary-alpha-20;
+    }
+
+    &.pendiente {
+        background-color: #fff3e0;
+        color: #ef6c00;
+        border: 1px solid #ffe0b2;
+    }
+
+    &.finalizado {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        border: 1px solid #c8e6c9;
     }
 }

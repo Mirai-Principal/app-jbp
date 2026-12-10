@@ -136739,28 +136739,176 @@ var PesajeCampaniaService = class _PesajeCampaniaService {
   }], null, null);
 })();
 
+// src/app/features/bodega/bodega.service.ts
+var BodegaService = class _BodegaService {
+  // DI
+  getUrlEndpointService = inject2(GetUrlEndpointService);
+  http = inject2(HttpClient);
+  getOfLiberadasPesaje(codArticulo) {
+    const url = `${this.getUrlEndpointService.backend_api}/of/getOfLiberadasPesaje/${encodeURIComponent(codArticulo)}`;
+    return this.http.get(url);
+  }
+  static \u0275fac = function BodegaService_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _BodegaService)();
+  };
+  static \u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _BodegaService, factory: _BodegaService.\u0275fac, providedIn: "root" });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(BodegaService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], null, null);
+})();
+
 // src/app/features/bodega/gestion-campanias/components/agregar-of-modal/agregar-of-modal.ts
 var _c030 = ["searchInput"];
-function AgregarOfModal_Conditional_8_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275element(0, "mat-progress-spinner", 6);
-  }
-}
+var _forTrack011 = ($index, $item) => $item.NumOrdenFabricacion;
 function AgregarOfModal_Conditional_9_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "mat-icon", 7);
-    \u0275\u0275text(1, "search");
+    \u0275\u0275elementStart(0, "span", 6);
+    \u0275\u0275text(1);
     \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.ofsLiberadas().length);
   }
 }
 function AgregarOfModal_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
-    const _r2 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 16);
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 25);
     \u0275\u0275listener("click", function AgregarOfModal_Conditional_10_Template_button_click_0_listener() {
-      \u0275\u0275restoreView(_r2);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.searchNumOf = "");
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.cargarOfsLiberadas(ctx_r1.codArticulo));
+    });
+    \u0275\u0275elementStart(1, "mat-icon");
+    \u0275\u0275text(2, "refresh");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275property("disabled", ctx_r1.isLoadingOfs());
+  }
+}
+function AgregarOfModal_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 8)(1, "mat-icon");
+    \u0275\u0275text(2, "info_outline");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span");
+    \u0275\u0275text(4, "Seleccione un art\xEDculo semielaborado para listar sus OFs liberadas, o busque por n\xFAmero de OF.");
+    \u0275\u0275elementEnd()();
+  }
+}
+function AgregarOfModal_Conditional_12_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 9);
+    \u0275\u0275element(1, "mat-progress-spinner", 26);
+    \u0275\u0275elementStart(2, "span");
+    \u0275\u0275text(3, "Cargando OFs liberadas...");
+    \u0275\u0275elementEnd()();
+  }
+}
+function AgregarOfModal_Conditional_13_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 10)(1, "mat-icon");
+    \u0275\u0275text(2, "inbox");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span");
+    \u0275\u0275text(4, "No se encontraron OFs liberadas para este art\xEDculo.");
+    \u0275\u0275elementEnd()();
+  }
+}
+function AgregarOfModal_Conditional_14_For_2_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 32);
+    \u0275\u0275text(1, "Agregada");
+    \u0275\u0275elementEnd();
+  }
+}
+function AgregarOfModal_Conditional_14_For_2_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "mat-icon", 33);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ofItem_r5 = \u0275\u0275nextContext().$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.selectedOfNum() === ofItem_r5.NumOrdenFabricacion ? "check_circle" : "chevron_right");
+  }
+}
+function AgregarOfModal_Conditional_14_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 28);
+    \u0275\u0275listener("click", function AgregarOfModal_Conditional_14_For_2_Template_button_click_0_listener() {
+      const ofItem_r5 = \u0275\u0275restoreView(_r4).$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.seleccionarOfLiberada(ofItem_r5));
+    });
+    \u0275\u0275elementStart(1, "div", 29)(2, "span", 30);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "span", 31);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275conditionalCreate(6, AgregarOfModal_Conditional_14_For_2_Conditional_6_Template, 2, 0, "span", 32)(7, AgregarOfModal_Conditional_14_For_2_Conditional_7_Template, 2, 1, "mat-icon", 33);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ofItem_r5 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275classProp("selected", ctx_r1.selectedOfNum() === ofItem_r5.NumOrdenFabricacion)("added", ctx_r1.esOfExistente(ofItem_r5.NumOrdenFabricacion));
+    \u0275\u0275property("disabled", ctx_r1.esOfExistente(ofItem_r5.NumOrdenFabricacion));
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("OF #", ofItem_r5.NumOrdenFabricacion);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1("Lote: ", ofItem_r5.Lote || "Sin lote");
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r1.esOfExistente(ofItem_r5.NumOrdenFabricacion) ? 6 : 7);
+  }
+}
+function AgregarOfModal_Conditional_14_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 11);
+    \u0275\u0275repeaterCreate(1, AgregarOfModal_Conditional_14_For_2_Template, 8, 8, "button", 27, _forTrack011);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r1.ofsLiberadas());
+  }
+}
+function AgregarOfModal_Conditional_21_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "mat-progress-spinner", 15);
+  }
+}
+function AgregarOfModal_Conditional_22_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "mat-icon", 16);
+    \u0275\u0275text(1, "search");
+    \u0275\u0275elementEnd();
+  }
+}
+function AgregarOfModal_Conditional_23_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r6 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 34);
+    \u0275\u0275listener("click", function AgregarOfModal_Conditional_23_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r6);
+      const ctx_r1 = \u0275\u0275nextContext();
+      ctx_r1.searchNumOf = "";
+      ctx_r1.ofDetails.set(null);
+      return \u0275\u0275resetView(ctx_r1.selectedOfNum.set(null));
     });
     \u0275\u0275elementStart(1, "mat-icon");
     \u0275\u0275text(2, "clear");
@@ -136770,11 +136918,14 @@ function AgregarOfModal_Conditional_10_Template(rf, ctx) {
 var AgregarOfModal = class _AgregarOfModal {
   isOpen = false;
   btnText = "Agregar OF";
+  codArticulo = "";
+  ofsExistentes = [];
   closeModal = new EventEmitter();
   ofAgregada = new EventEmitter();
   // DI
   alertService = inject2(SweetAlertService);
   generarPesajeCampaniaService = inject2(PesajeCampaniaService);
+  bodegaService = inject2(BodegaService);
   searchNumOf = "";
   ofDetails = signal(null, ...ngDevMode ? [{ debugName: "ofDetails" }] : (
     /* istanbul ignore next */
@@ -136784,18 +136935,91 @@ var AgregarOfModal = class _AgregarOfModal {
     /* istanbul ignore next */
     []
   ));
+  ofsLiberadas = signal([], ...ngDevMode ? [{ debugName: "ofsLiberadas" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  isLoadingOfs = signal(false, ...ngDevMode ? [{ debugName: "isLoadingOfs" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  selectedOfNum = signal(null, ...ngDevMode ? [{ debugName: "selectedOfNum" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  ofsSub;
+  buscarOfSub;
   searchInput;
+  ngOnChanges(changes) {
+    if (changes["isOpen"]) {
+      if (this.isOpen) {
+        this.onOpen();
+      } else {
+        this.ofsSub?.unsubscribe();
+        this.buscarOfSub?.unsubscribe();
+      }
+      return;
+    }
+    if (changes["codArticulo"] && this.isOpen) {
+      const codigo = this.codArticulo?.trim();
+      if (codigo) {
+        this.cargarOfsLiberadas(codigo);
+      } else {
+        this.ofsLiberadas.set([]);
+      }
+    }
+  }
+  ngOnDestroy() {
+    this.ofsSub?.unsubscribe();
+    this.buscarOfSub?.unsubscribe();
+  }
   onOpen() {
     this.searchNumOf = "";
     this.ofDetails.set(null);
+    this.selectedOfNum.set(null);
+    this.ofsLiberadas.set([]);
+    const codigo = this.codArticulo?.trim();
+    if (codigo) {
+      this.cargarOfsLiberadas(codigo);
+    }
     setTimeout(() => {
       this.searchInput?.nativeElement?.focus();
     }, 100);
   }
+  cargarOfsLiberadas(codArticulo) {
+    const codigo = codArticulo?.trim();
+    if (!codigo)
+      return;
+    this.ofsSub?.unsubscribe();
+    this.isLoadingOfs.set(true);
+    this.ofsLiberadas.set([]);
+    this.ofsSub = this.bodegaService.getOfLiberadasPesaje(codigo).pipe(finalize(() => this.isLoadingOfs.set(false))).subscribe({
+      next: (res) => {
+        this.ofsLiberadas.set(res || []);
+      },
+      error: (err2) => {
+        console.error("Error al obtener OFs liberadas:", err2);
+        this.alertService.error("Error", `\u274C ${err2?.error?.message || "No se pudieron obtener las OFs liberadas"}${err2?.error?.error ? "\n" + err2.error.error : ""}`);
+      }
+    });
+  }
+  esOfExistente(numOf) {
+    return this.ofsExistentes.some((existing) => Number(existing) === Number(numOf));
+  }
+  seleccionarOfLiberada(ofItem) {
+    if (this.esOfExistente(ofItem.NumOrdenFabricacion)) {
+      this.alertService.warning("Aviso", "\u2705 La orden de fabricacion ya existe en la lista");
+      return;
+    }
+    this.selectedOfNum.set(ofItem.NumOrdenFabricacion);
+    this.searchNumOf = String(ofItem.NumOrdenFabricacion);
+    this.buscarOF();
+  }
   buscarOF() {
     if (this.searchNumOf) {
+      this.buscarOfSub?.unsubscribe();
       this.isLoading.set(true);
-      this.generarPesajeCampaniaService.buscarOF(Number(this.searchNumOf)).subscribe({
+      this.buscarOfSub = this.generarPesajeCampaniaService.buscarOF(Number(this.searchNumOf)).subscribe({
         next: (res) => {
           if (res.length === 0) {
             this.alertService.warning("Aviso", "No se encontro la orden de fabricacion");
@@ -136804,17 +137028,20 @@ var AgregarOfModal = class _AgregarOfModal {
             return;
           }
           let ofData = res[0];
-          if (ofData && ofData.FechaFabricacion) {
+          if (ofData?.FechaFabricacion) {
             ofData.FechaFabricacion = ofData.FechaFabricacion.split("T")[0];
+          }
+          if (ofData?.FechaFinalizacion) {
             ofData.FechaFinalizacion = ofData.FechaFinalizacion.split("T")[0];
+          }
+          if (ofData?.FechaInicio) {
             ofData.FechaInicio = ofData.FechaInicio.split("T")[0];
           }
           this.ofDetails.set(ofData);
           this.isLoading.set(false);
         },
         error: (err2) => {
-          this.alertService.error("Error", `\u274C ${err2.error.message}
-${err2.error.error}`);
+          this.alertService.error("Error", `\u274C ${err2?.error?.message || "Error al buscar la OF"}${err2?.error?.error ? "\n" + err2.error.error : ""}`);
           console.error("Error al buscar OF:", err2);
           this.isLoading.set(false);
         }
@@ -136831,6 +137058,7 @@ ${err2.error.error}`);
       this.ofAgregada.emit(this.ofDetails());
       this.searchNumOf = "";
       this.ofDetails.set(null);
+      this.selectedOfNum.set(null);
     }
   }
   static \u0275fac = function AgregarOfModal_Factory(__ngFactoryType__) {
@@ -136844,7 +137072,7 @@ ${err2.error.error}`);
       let _t2;
       \u0275\u0275queryRefresh(_t2 = \u0275\u0275loadQuery()) && (ctx.searchInput = _t2.first);
     }
-  }, inputs: { isOpen: "isOpen", btnText: "btnText" }, outputs: { closeModal: "closeModal", ofAgregada: "ofAgregada" }, decls: 49, vars: 14, consts: [["searchInput", ""], ["title", "Agregar Orden de Fabricaci\xF3n", "maxWidth", "500px", 3, "close", "backdropClick", "isOpen", "closeOnBackdropClick"], [1, "modal-form"], [1, "search-row"], ["appearance", "outline", 1, "flex-grow", 3, "keyup.enter"], ["matInput", "", "placeholder", "Ej: 30026695", "type", "number", 3, "ngModelChange", "paste", "ngModel"], ["matPrefix", "", "mode", "indeterminate", "diameter", "24", "strokeWidth", "3"], ["matPrefix", ""], ["mat-icon-button", "", "matSuffix", "", "type", "button"], ["mat-raised-button", "", "color", "primary", 1, "buscar-btn", 3, "click", "disabled"], [1, "info-card"], [1, "info-row"], [1, "label"], [1, "value"], [1, "modal-actions"], ["mat-raised-button", "", 1, "btn-premium-add", 3, "click", "disabled"], ["mat-icon-button", "", "matSuffix", "", "type", "button", 3, "click"]], template: function AgregarOfModal_Template(rf, ctx) {
+  }, inputs: { isOpen: "isOpen", btnText: "btnText", codArticulo: "codArticulo", ofsExistentes: "ofsExistentes" }, outputs: { closeModal: "closeModal", ofAgregada: "ofAgregada" }, features: [\u0275\u0275NgOnChangesFeature], decls: 62, vars: 17, consts: [["searchInput", ""], ["title", "Agregar Orden de Fabricaci\xF3n", "maxWidth", "560px", 3, "close", "backdropClick", "isOpen", "closeOnBackdropClick"], [1, "modal-form"], [1, "ofs-liberadas-section"], [1, "ofs-header"], [1, "ofs-title"], [1, "ofs-count"], ["mat-icon-button", "", "type", "button", "title", "Recargar OFs", 3, "disabled"], [1, "ofs-hint"], [1, "ofs-loading"], [1, "ofs-empty"], [1, "ofs-list"], [1, "search-row"], ["appearance", "outline", 1, "flex-grow", 3, "keyup.enter"], ["matInput", "", "placeholder", "Ej: 30026695", "type", "number", 3, "ngModelChange", "paste", "ngModel"], ["matPrefix", "", "mode", "indeterminate", "diameter", "24", "strokeWidth", "3"], ["matPrefix", ""], ["mat-icon-button", "", "matSuffix", "", "type", "button"], ["mat-raised-button", "", "color", "primary", 1, "buscar-btn", 3, "click", "disabled"], [1, "info-card"], [1, "info-row"], [1, "label"], [1, "value"], [1, "modal-actions"], ["mat-raised-button", "", 1, "btn-premium-add", 3, "click", "disabled"], ["mat-icon-button", "", "type", "button", "title", "Recargar OFs", 3, "click", "disabled"], ["mode", "indeterminate", "diameter", "22", "strokeWidth", "3"], ["type", "button", 1, "of-item", 3, "selected", "added", "disabled"], ["type", "button", 1, "of-item", 3, "click", "disabled"], [1, "of-item-main"], [1, "of-num"], [1, "of-lote"], [1, "of-badge-added"], [1, "of-select-icon"], ["mat-icon-button", "", "matSuffix", "", "type", "button", 3, "click"]], template: function AgregarOfModal_Template(rf, ctx) {
     if (rf & 1) {
       const _r1 = \u0275\u0275getCurrentView();
       \u0275\u0275elementStart(0, "app-modal", 1);
@@ -136853,114 +137081,134 @@ ${err2.error.error}`);
       })("backdropClick", function AgregarOfModal_Template_app_modal_backdropClick_0_listener() {
         return ctx.closeModal.emit();
       });
-      \u0275\u0275elementStart(1, "div", 2)(2, "div", 3)(3, "mat-form-field", 4);
-      \u0275\u0275listener("keyup.enter", function AgregarOfModal_Template_mat_form_field_keyup_enter_3_listener() {
+      \u0275\u0275elementStart(1, "div", 2)(2, "div", 3)(3, "div", 4)(4, "div", 5)(5, "mat-icon");
+      \u0275\u0275text(6, "inventory_2");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(7, "span");
+      \u0275\u0275text(8, "OFs liberadas del art\xEDculo");
+      \u0275\u0275elementEnd();
+      \u0275\u0275conditionalCreate(9, AgregarOfModal_Conditional_9_Template, 2, 1, "span", 6);
+      \u0275\u0275elementEnd();
+      \u0275\u0275conditionalCreate(10, AgregarOfModal_Conditional_10_Template, 3, 1, "button", 7);
+      \u0275\u0275elementEnd();
+      \u0275\u0275conditionalCreate(11, AgregarOfModal_Conditional_11_Template, 5, 0, "div", 8)(12, AgregarOfModal_Conditional_12_Template, 4, 0, "div", 9)(13, AgregarOfModal_Conditional_13_Template, 5, 0, "div", 10)(14, AgregarOfModal_Conditional_14_Template, 3, 0, "div", 11);
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(15, "div", 12)(16, "mat-form-field", 13);
+      \u0275\u0275listener("keyup.enter", function AgregarOfModal_Template_mat_form_field_keyup_enter_16_listener() {
         return ctx.buscarOF();
       });
-      \u0275\u0275elementStart(4, "mat-label");
-      \u0275\u0275text(5, "Buscar OF");
+      \u0275\u0275elementStart(17, "mat-label");
+      \u0275\u0275text(18, "Buscar OF");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(6, "input", 5, 0);
-      \u0275\u0275twoWayListener("ngModelChange", function AgregarOfModal_Template_input_ngModelChange_6_listener($event) {
+      \u0275\u0275elementStart(19, "input", 14, 0);
+      \u0275\u0275twoWayListener("ngModelChange", function AgregarOfModal_Template_input_ngModelChange_19_listener($event) {
         \u0275\u0275restoreView(_r1);
         \u0275\u0275twoWayBindingSet(ctx.searchNumOf, $event) || (ctx.searchNumOf = $event);
         return \u0275\u0275resetView($event);
       });
-      \u0275\u0275listener("ngModelChange", function AgregarOfModal_Template_input_ngModelChange_6_listener() {
-        return ctx.ofDetails.set(null);
-      })("paste", function AgregarOfModal_Template_input_paste_6_listener() {
+      \u0275\u0275listener("ngModelChange", function AgregarOfModal_Template_input_ngModelChange_19_listener() {
+        \u0275\u0275restoreView(_r1);
+        ctx.ofDetails.set(null);
+        return \u0275\u0275resetView(ctx.selectedOfNum.set(null));
+      })("paste", function AgregarOfModal_Template_input_paste_19_listener() {
         return ctx.onPaste();
       });
       \u0275\u0275elementEnd();
-      \u0275\u0275conditionalCreate(8, AgregarOfModal_Conditional_8_Template, 1, 0, "mat-progress-spinner", 6)(9, AgregarOfModal_Conditional_9_Template, 2, 0, "mat-icon", 7);
-      \u0275\u0275conditionalCreate(10, AgregarOfModal_Conditional_10_Template, 3, 0, "button", 8);
+      \u0275\u0275conditionalCreate(21, AgregarOfModal_Conditional_21_Template, 1, 0, "mat-progress-spinner", 15)(22, AgregarOfModal_Conditional_22_Template, 2, 0, "mat-icon", 16);
+      \u0275\u0275conditionalCreate(23, AgregarOfModal_Conditional_23_Template, 3, 0, "button", 17);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(11, "button", 9);
-      \u0275\u0275listener("click", function AgregarOfModal_Template_button_click_11_listener() {
+      \u0275\u0275elementStart(24, "button", 18);
+      \u0275\u0275listener("click", function AgregarOfModal_Template_button_click_24_listener() {
         return ctx.buscarOF();
       });
-      \u0275\u0275text(12, "Buscar");
+      \u0275\u0275text(25, "Buscar");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(13, "div", 10)(14, "div", 11)(15, "span", 12);
-      \u0275\u0275text(16, "Producto a fabricar:");
+      \u0275\u0275elementStart(26, "div", 19)(27, "div", 20)(28, "span", 21);
+      \u0275\u0275text(29, "Producto a fabricar:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(17, "span", 13);
-      \u0275\u0275text(18);
+      \u0275\u0275elementStart(30, "span", 22);
+      \u0275\u0275text(31);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(19, "div", 11)(20, "span", 12);
-      \u0275\u0275text(21, "Lote a fabricar:");
+      \u0275\u0275elementStart(32, "div", 20)(33, "span", 21);
+      \u0275\u0275text(34, "Lote a fabricar:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(22, "span", 13);
-      \u0275\u0275text(23);
+      \u0275\u0275elementStart(35, "span", 22);
+      \u0275\u0275text(36);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(24, "div", 11)(25, "span", 12);
-      \u0275\u0275text(26, "Fecha de inicio:");
+      \u0275\u0275elementStart(37, "div", 20)(38, "span", 21);
+      \u0275\u0275text(39, "Fecha de inicio:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(27, "span", 13);
-      \u0275\u0275text(28);
+      \u0275\u0275elementStart(40, "span", 22);
+      \u0275\u0275text(41);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(29, "div", 11)(30, "span", 12);
-      \u0275\u0275text(31, "Fecha de finalizaci\xF3n:");
+      \u0275\u0275elementStart(42, "div", 20)(43, "span", 21);
+      \u0275\u0275text(44, "Fecha de finalizaci\xF3n:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(32, "span", 13);
-      \u0275\u0275text(33);
+      \u0275\u0275elementStart(45, "span", 22);
+      \u0275\u0275text(46);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(34, "div", 11)(35, "span", 12);
-      \u0275\u0275text(36, "Fecha de fabricaci\xF3n:");
+      \u0275\u0275elementStart(47, "div", 20)(48, "span", 21);
+      \u0275\u0275text(49, "Fecha de fabricaci\xF3n:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(37, "span", 13);
-      \u0275\u0275text(38);
+      \u0275\u0275elementStart(50, "span", 22);
+      \u0275\u0275text(51);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(39, "div", 11)(40, "span", 12);
-      \u0275\u0275text(41, "Estado:");
+      \u0275\u0275elementStart(52, "div", 20)(53, "span", 21);
+      \u0275\u0275text(54, "Estado:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(42, "span", 13);
-      \u0275\u0275text(43);
+      \u0275\u0275elementStart(55, "span", 22);
+      \u0275\u0275text(56);
       \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(44, "div", 14)(45, "button", 15);
-      \u0275\u0275listener("click", function AgregarOfModal_Template_button_click_45_listener() {
+      \u0275\u0275elementStart(57, "div", 23)(58, "button", 24);
+      \u0275\u0275listener("click", function AgregarOfModal_Template_button_click_58_listener() {
         return ctx.agregarOF();
       });
-      \u0275\u0275elementStart(46, "mat-icon");
-      \u0275\u0275text(47, "add_circle_outline");
+      \u0275\u0275elementStart(59, "mat-icon");
+      \u0275\u0275text(60, "add_circle_outline");
       \u0275\u0275elementEnd();
-      \u0275\u0275text(48);
+      \u0275\u0275text(61);
       \u0275\u0275elementEnd()()()();
     }
     if (rf & 2) {
-      let tmp_7_0;
-      let tmp_8_0;
-      let tmp_9_0;
       let tmp_10_0;
       let tmp_11_0;
       let tmp_12_0;
+      let tmp_13_0;
+      let tmp_14_0;
+      let tmp_15_0;
       \u0275\u0275property("isOpen", ctx.isOpen)("closeOnBackdropClick", true);
-      \u0275\u0275advance(6);
+      \u0275\u0275advance(9);
+      \u0275\u0275conditional(ctx.codArticulo && !ctx.isLoadingOfs() ? 9 : -1);
+      \u0275\u0275advance();
+      \u0275\u0275conditional(ctx.codArticulo ? 10 : -1);
+      \u0275\u0275advance();
+      \u0275\u0275conditional(!ctx.codArticulo ? 11 : ctx.isLoadingOfs() ? 12 : ctx.ofsLiberadas().length === 0 ? 13 : 14);
+      \u0275\u0275advance(8);
       \u0275\u0275twoWayProperty("ngModel", ctx.searchNumOf);
       \u0275\u0275advance(2);
-      \u0275\u0275conditional(ctx.isLoading() ? 8 : 9);
+      \u0275\u0275conditional(ctx.isLoading() ? 21 : 22);
       \u0275\u0275advance(2);
-      \u0275\u0275conditional(ctx.searchNumOf ? 10 : -1);
+      \u0275\u0275conditional(ctx.searchNumOf ? 23 : -1);
       \u0275\u0275advance();
       \u0275\u0275property("disabled", ctx.isLoading());
       \u0275\u0275advance(7);
-      \u0275\u0275textInterpolate((tmp_7_0 = ctx.ofDetails()) == null ? null : tmp_7_0.Articulo);
+      \u0275\u0275textInterpolate((tmp_10_0 = ctx.ofDetails()) == null ? null : tmp_10_0.Articulo);
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate((tmp_8_0 = ctx.ofDetails()) == null ? null : tmp_8_0.Lote);
+      \u0275\u0275textInterpolate((tmp_11_0 = ctx.ofDetails()) == null ? null : tmp_11_0.Lote);
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate((tmp_9_0 = ctx.ofDetails()) == null ? null : tmp_9_0.FechaInicio);
+      \u0275\u0275textInterpolate((tmp_12_0 = ctx.ofDetails()) == null ? null : tmp_12_0.FechaInicio);
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate((tmp_10_0 = ctx.ofDetails()) == null ? null : tmp_10_0.FechaFinalizacion);
+      \u0275\u0275textInterpolate((tmp_13_0 = ctx.ofDetails()) == null ? null : tmp_13_0.FechaFinalizacion);
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate((tmp_11_0 = ctx.ofDetails()) == null ? null : tmp_11_0.FechaFabricacion);
+      \u0275\u0275textInterpolate((tmp_14_0 = ctx.ofDetails()) == null ? null : tmp_14_0.FechaFabricacion);
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate((tmp_12_0 = ctx.ofDetails()) == null ? null : tmp_12_0.Estado);
+      \u0275\u0275textInterpolate((tmp_15_0 = ctx.ofDetails()) == null ? null : tmp_15_0.Estado);
       \u0275\u0275advance(2);
       \u0275\u0275property("disabled", !ctx.ofDetails());
       \u0275\u0275advance(3);
       \u0275\u0275textInterpolate1(" ", ctx.btnText, " ");
     }
-  }, dependencies: [CommonModule, FormsModule, DefaultValueAccessor, NumberValueAccessor, NgControlStatus, NgModel, MatInputModule, MatInput, MatFormField, MatLabel, MatPrefix, MatSuffix, MatButtonModule, MatButton, MatIconButton, MatIconModule, MatIcon, MatProgressSpinnerModule, MatProgressSpinner, Modal], styles: ["\n.modal-form[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 1.5rem;\n  padding-top: 1rem;\n}\n.search-row[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 1rem;\n  align-items: flex-start;\n}\n.search-row[_ngcontent-%COMP%]   .flex-grow[_ngcontent-%COMP%] {\n  flex: 1;\n}\n.search-row[_ngcontent-%COMP%]   .buscar-btn[_ngcontent-%COMP%] {\n  height: 56px;\n  padding: 0 2rem;\n  font-size: 1rem;\n  border-radius: 8px;\n}\n.info-card[_ngcontent-%COMP%] {\n  background-color: #f5f5f5;\n  padding: 1rem;\n  border-radius: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n  border: 1px solid var(--border-color);\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  border-bottom: 1px solid var(--border-color);\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%]:last-child {\n  border-bottom: none;\n  padding-bottom: 0;\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%]   .label[_ngcontent-%COMP%] {\n  color: var(--text-secondary);\n  font-size: 0.9rem;\n  font-weight: 600;\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%]   .value[_ngcontent-%COMP%] {\n  color: var(--text-primary);\n  font-size: 0.95rem;\n  text-align: right;\n}\n.modal-actions[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: flex-end;\n}\n.btn-premium-add[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-color) 0%,\n      var(--primary-dark) 100%);\n  border: none;\n  padding: 0.75rem 1.5rem;\n  border-radius: 20px;\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  cursor: pointer;\n  transition: all 0.3s ease;\n  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);\n}\n.btn-premium-add[_ngcontent-%COMP%]   mat-icon[_ngcontent-%COMP%] {\n  font-size: 20px;\n  width: 20px;\n  height: 20px;\n}\n.btn-premium-add[_ngcontent-%COMP%]:hover:not([disabled]) {\n  transform: translateY(-2px);\n  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);\n}\n.btn-premium-add[_ngcontent-%COMP%]:active:not([disabled]) {\n  transform: translateY(0);\n}\n.btn-premium-add[disabled][_ngcontent-%COMP%] {\n  background: var(--text-muted);\n  cursor: not-allowed;\n  box-shadow: none;\n  opacity: 0.7;\n}\n/*# sourceMappingURL=agregar-of-modal.css.map */"] });
+  }, dependencies: [CommonModule, FormsModule, DefaultValueAccessor, NumberValueAccessor, NgControlStatus, NgModel, MatInputModule, MatInput, MatFormField, MatLabel, MatPrefix, MatSuffix, MatButtonModule, MatButton, MatIconButton, MatIconModule, MatIcon, MatProgressSpinnerModule, MatProgressSpinner, Modal], styles: ["\n.modal-form[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 1.5rem;\n  padding-top: 1rem;\n}\n.search-row[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 1rem;\n  align-items: flex-start;\n}\n.search-row[_ngcontent-%COMP%]   .flex-grow[_ngcontent-%COMP%] {\n  flex: 1;\n}\n.search-row[_ngcontent-%COMP%]   .buscar-btn[_ngcontent-%COMP%] {\n  height: 56px;\n  padding: 0 2rem;\n  font-size: 1rem;\n  border-radius: 8px;\n}\n.info-card[_ngcontent-%COMP%] {\n  background-color: #f5f5f5;\n  padding: 1rem;\n  border-radius: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n  border: 1px solid var(--border-color);\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  border-bottom: 1px solid var(--border-color);\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%]:last-child {\n  border-bottom: none;\n  padding-bottom: 0;\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%]   .label[_ngcontent-%COMP%] {\n  color: var(--text-secondary);\n  font-size: 0.9rem;\n  font-weight: 600;\n}\n.info-card[_ngcontent-%COMP%]   .info-row[_ngcontent-%COMP%]   .value[_ngcontent-%COMP%] {\n  color: var(--text-primary);\n  font-size: 0.95rem;\n  text-align: right;\n}\n.modal-actions[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: flex-end;\n}\n.btn-premium-add[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-color) 0%,\n      var(--primary-dark) 100%);\n  border: none;\n  padding: 0.75rem 1.5rem;\n  border-radius: 20px;\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  cursor: pointer;\n  transition: all 0.3s ease;\n  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);\n}\n.btn-premium-add[_ngcontent-%COMP%]   mat-icon[_ngcontent-%COMP%] {\n  font-size: 20px;\n  width: 20px;\n  height: 20px;\n}\n.btn-premium-add[_ngcontent-%COMP%]:hover:not([disabled]) {\n  transform: translateY(-2px);\n  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);\n}\n.btn-premium-add[_ngcontent-%COMP%]:active:not([disabled]) {\n  transform: translateY(0);\n}\n.btn-premium-add[disabled][_ngcontent-%COMP%] {\n  background: var(--text-muted);\n  cursor: not-allowed;\n  box-shadow: none;\n  opacity: 0.7;\n}\n.ofs-liberadas-section[_ngcontent-%COMP%] {\n  background-color: #f5f5f5;\n  border: 1px solid #e0e0e0;\n  border-radius: 12px;\n  padding: 0.75rem 1rem;\n  display: flex;\n  flex-direction: column;\n  gap: 0.75rem;\n}\n.ofs-header[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem;\n}\n.ofs-title[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  font-weight: 600;\n  color: #1f1f1f;\n  font-size: 0.95rem;\n}\n.ofs-title[_ngcontent-%COMP%]   mat-icon[_ngcontent-%COMP%] {\n  color: #3f51b5;\n  font-size: 20px;\n  width: 20px;\n  height: 20px;\n}\n.ofs-count[_ngcontent-%COMP%] {\n  background: rgba(63, 81, 181, 0.1);\n  color: #3f51b5;\n  border-radius: 999px;\n  padding: 0.1rem 0.55rem;\n  font-size: 0.8rem;\n  font-weight: 700;\n}\n.ofs-hint[_ngcontent-%COMP%], \n.ofs-loading[_ngcontent-%COMP%], \n.ofs-empty[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  color: #525252;\n  font-size: 0.875rem;\n  padding: 0.35rem 0;\n}\n.ofs-hint[_ngcontent-%COMP%]   mat-icon[_ngcontent-%COMP%], \n.ofs-loading[_ngcontent-%COMP%]   mat-icon[_ngcontent-%COMP%], \n.ofs-empty[_ngcontent-%COMP%]   mat-icon[_ngcontent-%COMP%] {\n  font-size: 18px;\n  width: 18px;\n  height: 18px;\n  flex-shrink: 0;\n}\n.ofs-list[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 0.45rem;\n  max-height: 190px;\n  overflow-y: auto;\n  padding-right: 0.25rem;\n}\n.of-item[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  width: 100%;\n  padding: 0.55rem 0.75rem;\n  border-radius: 8px;\n  border: 1px solid #e0e0e0;\n  background: #ffffff;\n  cursor: pointer;\n  text-align: left;\n  transition: all 0.2s ease;\n}\n.of-item[_ngcontent-%COMP%]:hover:not(:disabled) {\n  border-color: #3f51b5;\n  background: rgba(63, 81, 181, 0.1);\n}\n.of-item.selected[_ngcontent-%COMP%] {\n  border-color: #3f51b5;\n  background: rgba(63, 81, 181, 0.2);\n}\n.of-item.selected[_ngcontent-%COMP%]   .of-select-icon[_ngcontent-%COMP%] {\n  color: #3f51b5;\n}\n.of-item.added[_ngcontent-%COMP%], \n.of-item[_ngcontent-%COMP%]:disabled {\n  background: #f5f5f5;\n  border-color: #c2c2c2;\n  opacity: 0.7;\n  cursor: not-allowed;\n}\n.of-item-main[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 0.15rem;\n  min-width: 0;\n}\n.of-num[_ngcontent-%COMP%] {\n  font-weight: 600;\n  color: #1f1f1f;\n  font-size: 0.9rem;\n}\n.of-lote[_ngcontent-%COMP%] {\n  color: #525252;\n  font-size: 0.8rem;\n}\n.of-badge-added[_ngcontent-%COMP%] {\n  font-size: 0.75rem;\n  font-weight: 600;\n  color: #525252;\n  background: #e0e0e0;\n  padding: 0.15rem 0.5rem;\n  border-radius: 999px;\n  white-space: nowrap;\n}\n.of-select-icon[_ngcontent-%COMP%] {\n  color: #525252;\n  flex-shrink: 0;\n}\n/*# sourceMappingURL=agregar-of-modal.css.map */"] });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AgregarOfModal, [{
@@ -136975,12 +137223,67 @@ ${err2.error.error}`);
       Modal
     ], template: `<!-- Modal Agregar OF -->\r
 <app-modal [isOpen]="isOpen" title="Agregar Orden de Fabricaci\xF3n" [closeOnBackdropClick]="true"\r
-    (close)="closeModal.emit()" (backdropClick)="closeModal.emit()" maxWidth="500px">\r
+    (close)="closeModal.emit()" (backdropClick)="closeModal.emit()" maxWidth="560px">\r
     <div class="modal-form">\r
+        <div class="ofs-liberadas-section">\r
+            <div class="ofs-header">\r
+                <div class="ofs-title">\r
+                    <mat-icon>inventory_2</mat-icon>\r
+                    <span>OFs liberadas del art\xEDculo</span>\r
+                    @if (codArticulo && !isLoadingOfs()) {\r
+                    <span class="ofs-count">{{ ofsLiberadas().length }}</span>\r
+                    }\r
+                </div>\r
+                @if (codArticulo) {\r
+                <button mat-icon-button type="button" (click)="cargarOfsLiberadas(codArticulo)"\r
+                    [disabled]="isLoadingOfs()" title="Recargar OFs">\r
+                    <mat-icon>refresh</mat-icon>\r
+                </button>\r
+                }\r
+            </div>\r
+\r
+            @if (!codArticulo) {\r
+            <div class="ofs-hint">\r
+                <mat-icon>info_outline</mat-icon>\r
+                <span>Seleccione un art\xEDculo semielaborado para listar sus OFs liberadas, o busque por n\xFAmero de OF.</span>\r
+            </div>\r
+            } @else if (isLoadingOfs()) {\r
+            <div class="ofs-loading">\r
+                <mat-progress-spinner mode="indeterminate" diameter="22" strokeWidth="3"></mat-progress-spinner>\r
+                <span>Cargando OFs liberadas...</span>\r
+            </div>\r
+            } @else if (ofsLiberadas().length === 0) {\r
+            <div class="ofs-empty">\r
+                <mat-icon>inbox</mat-icon>\r
+                <span>No se encontraron OFs liberadas para este art\xEDculo.</span>\r
+            </div>\r
+            } @else {\r
+            <div class="ofs-list">\r
+                @for (ofItem of ofsLiberadas(); track ofItem.NumOrdenFabricacion) {\r
+                <button type="button" class="of-item"\r
+                    [class.selected]="selectedOfNum() === ofItem.NumOrdenFabricacion"\r
+                    [class.added]="esOfExistente(ofItem.NumOrdenFabricacion)"\r
+                    [disabled]="esOfExistente(ofItem.NumOrdenFabricacion)"\r
+                    (click)="seleccionarOfLiberada(ofItem)">\r
+                    <div class="of-item-main">\r
+                        <span class="of-num">OF #{{ ofItem.NumOrdenFabricacion }}</span>\r
+                        <span class="of-lote">Lote: {{ ofItem.Lote || 'Sin lote' }}</span>\r
+                    </div>\r
+                    @if (esOfExistente(ofItem.NumOrdenFabricacion)) {\r
+                    <span class="of-badge-added">Agregada</span>\r
+                    } @else {\r
+                    <mat-icon class="of-select-icon">{{ selectedOfNum() === ofItem.NumOrdenFabricacion ? 'check_circle' : 'chevron_right' }}</mat-icon>\r
+                    }\r
+                </button>\r
+                }\r
+            </div>\r
+            }\r
+        </div>\r
+\r
         <div class="search-row">\r
             <mat-form-field appearance="outline" class="flex-grow" (keyup.enter)="buscarOF()">\r
                 <mat-label>Buscar OF</mat-label>\r
-                <input #searchInput matInput [(ngModel)]="searchNumOf" (ngModelChange)="ofDetails.set(null)"\r
+                <input #searchInput matInput [(ngModel)]="searchNumOf" (ngModelChange)="ofDetails.set(null); selectedOfNum.set(null)"\r
                     (paste)="onPaste()" placeholder="Ej: 30026695" type="number" />\r
                 @if (isLoading()) {\r
                 <mat-progress-spinner matPrefix mode="indeterminate" diameter="24"\r
@@ -136989,7 +137292,7 @@ ${err2.error.error}`);
                 <mat-icon matPrefix>search</mat-icon>\r
                 }\r
                 @if (searchNumOf) {\r
-                <button mat-icon-button matSuffix (click)="searchNumOf = ''" type="button">\r
+                <button mat-icon-button matSuffix (click)="searchNumOf = ''; ofDetails.set(null); selectedOfNum.set(null)" type="button">\r
                     <mat-icon>clear</mat-icon>\r
                 </button>\r
                 }\r
@@ -137031,10 +137334,14 @@ ${err2.error.error}`);
             </button>\r
         </div>\r
     </div>\r
-</app-modal>`, styles: ["/* src/app/features/bodega/gestion-campanias/components/agregar-of-modal/agregar-of-modal.scss */\n.modal-form {\n  display: flex;\n  flex-direction: column;\n  gap: 1.5rem;\n  padding-top: 1rem;\n}\n.search-row {\n  display: flex;\n  gap: 1rem;\n  align-items: flex-start;\n}\n.search-row .flex-grow {\n  flex: 1;\n}\n.search-row .buscar-btn {\n  height: 56px;\n  padding: 0 2rem;\n  font-size: 1rem;\n  border-radius: 8px;\n}\n.info-card {\n  background-color: #f5f5f5;\n  padding: 1rem;\n  border-radius: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n  border: 1px solid var(--border-color);\n}\n.info-card .info-row {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  border-bottom: 1px solid var(--border-color);\n}\n.info-card .info-row:last-child {\n  border-bottom: none;\n  padding-bottom: 0;\n}\n.info-card .info-row .label {\n  color: var(--text-secondary);\n  font-size: 0.9rem;\n  font-weight: 600;\n}\n.info-card .info-row .value {\n  color: var(--text-primary);\n  font-size: 0.95rem;\n  text-align: right;\n}\n.modal-actions {\n  display: flex;\n  justify-content: flex-end;\n}\n.btn-premium-add {\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-color) 0%,\n      var(--primary-dark) 100%);\n  border: none;\n  padding: 0.75rem 1.5rem;\n  border-radius: 20px;\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  cursor: pointer;\n  transition: all 0.3s ease;\n  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);\n}\n.btn-premium-add mat-icon {\n  font-size: 20px;\n  width: 20px;\n  height: 20px;\n}\n.btn-premium-add:hover:not([disabled]) {\n  transform: translateY(-2px);\n  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);\n}\n.btn-premium-add:active:not([disabled]) {\n  transform: translateY(0);\n}\n.btn-premium-add[disabled] {\n  background: var(--text-muted);\n  cursor: not-allowed;\n  box-shadow: none;\n  opacity: 0.7;\n}\n/*# sourceMappingURL=agregar-of-modal.css.map */\n"] }]
+</app-modal>`, styles: ["/* src/app/features/bodega/gestion-campanias/components/agregar-of-modal/agregar-of-modal.scss */\n.modal-form {\n  display: flex;\n  flex-direction: column;\n  gap: 1.5rem;\n  padding-top: 1rem;\n}\n.search-row {\n  display: flex;\n  gap: 1rem;\n  align-items: flex-start;\n}\n.search-row .flex-grow {\n  flex: 1;\n}\n.search-row .buscar-btn {\n  height: 56px;\n  padding: 0 2rem;\n  font-size: 1rem;\n  border-radius: 8px;\n}\n.info-card {\n  background-color: #f5f5f5;\n  padding: 1rem;\n  border-radius: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n  border: 1px solid var(--border-color);\n}\n.info-card .info-row {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  border-bottom: 1px solid var(--border-color);\n}\n.info-card .info-row:last-child {\n  border-bottom: none;\n  padding-bottom: 0;\n}\n.info-card .info-row .label {\n  color: var(--text-secondary);\n  font-size: 0.9rem;\n  font-weight: 600;\n}\n.info-card .info-row .value {\n  color: var(--text-primary);\n  font-size: 0.95rem;\n  text-align: right;\n}\n.modal-actions {\n  display: flex;\n  justify-content: flex-end;\n}\n.btn-premium-add {\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-color) 0%,\n      var(--primary-dark) 100%);\n  border: none;\n  padding: 0.75rem 1.5rem;\n  border-radius: 20px;\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  cursor: pointer;\n  transition: all 0.3s ease;\n  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);\n}\n.btn-premium-add mat-icon {\n  font-size: 20px;\n  width: 20px;\n  height: 20px;\n}\n.btn-premium-add:hover:not([disabled]) {\n  transform: translateY(-2px);\n  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);\n}\n.btn-premium-add:active:not([disabled]) {\n  transform: translateY(0);\n}\n.btn-premium-add[disabled] {\n  background: var(--text-muted);\n  cursor: not-allowed;\n  box-shadow: none;\n  opacity: 0.7;\n}\n.ofs-liberadas-section {\n  background-color: #f5f5f5;\n  border: 1px solid #e0e0e0;\n  border-radius: 12px;\n  padding: 0.75rem 1rem;\n  display: flex;\n  flex-direction: column;\n  gap: 0.75rem;\n}\n.ofs-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem;\n}\n.ofs-title {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  font-weight: 600;\n  color: #1f1f1f;\n  font-size: 0.95rem;\n}\n.ofs-title mat-icon {\n  color: #3f51b5;\n  font-size: 20px;\n  width: 20px;\n  height: 20px;\n}\n.ofs-count {\n  background: rgba(63, 81, 181, 0.1);\n  color: #3f51b5;\n  border-radius: 999px;\n  padding: 0.1rem 0.55rem;\n  font-size: 0.8rem;\n  font-weight: 700;\n}\n.ofs-hint,\n.ofs-loading,\n.ofs-empty {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  color: #525252;\n  font-size: 0.875rem;\n  padding: 0.35rem 0;\n}\n.ofs-hint mat-icon,\n.ofs-loading mat-icon,\n.ofs-empty mat-icon {\n  font-size: 18px;\n  width: 18px;\n  height: 18px;\n  flex-shrink: 0;\n}\n.ofs-list {\n  display: flex;\n  flex-direction: column;\n  gap: 0.45rem;\n  max-height: 190px;\n  overflow-y: auto;\n  padding-right: 0.25rem;\n}\n.of-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  width: 100%;\n  padding: 0.55rem 0.75rem;\n  border-radius: 8px;\n  border: 1px solid #e0e0e0;\n  background: #ffffff;\n  cursor: pointer;\n  text-align: left;\n  transition: all 0.2s ease;\n}\n.of-item:hover:not(:disabled) {\n  border-color: #3f51b5;\n  background: rgba(63, 81, 181, 0.1);\n}\n.of-item.selected {\n  border-color: #3f51b5;\n  background: rgba(63, 81, 181, 0.2);\n}\n.of-item.selected .of-select-icon {\n  color: #3f51b5;\n}\n.of-item.added,\n.of-item:disabled {\n  background: #f5f5f5;\n  border-color: #c2c2c2;\n  opacity: 0.7;\n  cursor: not-allowed;\n}\n.of-item-main {\n  display: flex;\n  flex-direction: column;\n  gap: 0.15rem;\n  min-width: 0;\n}\n.of-num {\n  font-weight: 600;\n  color: #1f1f1f;\n  font-size: 0.9rem;\n}\n.of-lote {\n  color: #525252;\n  font-size: 0.8rem;\n}\n.of-badge-added {\n  font-size: 0.75rem;\n  font-weight: 600;\n  color: #525252;\n  background: #e0e0e0;\n  padding: 0.15rem 0.5rem;\n  border-radius: 999px;\n  white-space: nowrap;\n}\n.of-select-icon {\n  color: #525252;\n  flex-shrink: 0;\n}\n/*# sourceMappingURL=agregar-of-modal.css.map */\n"] }]
   }], null, { isOpen: [{
     type: Input
   }], btnText: [{
+    type: Input
+  }], codArticulo: [{
+    type: Input
+  }], ofsExistentes: [{
     type: Input
   }], closeModal: [{
     type: Output
@@ -137046,11 +137353,11 @@ ${err2.error.error}`);
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AgregarOfModal, { className: "AgregarOfModal", filePath: "src/app/features/bodega/gestion-campanias/components/agregar-of-modal/agregar-of-modal.ts", lineNumber: 21 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AgregarOfModal, { className: "AgregarOfModal", filePath: "src/app/features/bodega/gestion-campanias/components/agregar-of-modal/agregar-of-modal.ts", lineNumber: 25 });
 })();
 
 // src/app/features/bodega/gestion-campanias/components/generar-pesaje-campania/generar-pesaje-campania.ts
-var _forTrack011 = ($index, $item) => $item.CodArticulo + "-" + $index;
+var _forTrack012 = ($index, $item) => $item.CodArticulo + "-" + $index;
 function GenerarPesajeCampania_Conditional_16_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "mat-progress-spinner", 11);
@@ -137195,6 +137502,10 @@ var GenerarPesajeCampania = class _GenerarPesajeCampania {
     /* istanbul ignore next */
     []
   ));
+  ofsExistentes = computed(() => this.ordenesFabricacion().map((o2) => o2.DocNum), ...ngDevMode ? [{ debugName: "ofsExistentes" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   tableColumns = [
     { columnDef: "DocNum", header: "Num. OF" },
     { columnDef: "Lote", header: "Lote" },
@@ -137257,6 +137568,12 @@ var GenerarPesajeCampania = class _GenerarPesajeCampania {
   limpiarNombreCampania() {
     this.form.get("nombreCampania")?.setValue("");
   }
+  getCodArticuloSeleccionado() {
+    const raw = this.form.value.nombreCampania;
+    if (!raw || typeof raw === "string")
+      return "";
+    return (raw.CodArticulo || "").trim();
+  }
   abrirModal() {
     this.modalService.openModal();
   }
@@ -137308,7 +137625,7 @@ ${err2.error.error}`);
   static \u0275fac = function GenerarPesajeCampania_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _GenerarPesajeCampania)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GenerarPesajeCampania, selectors: [["app-generar-pesaje-campania"]], outputs: { campaniaCreada: "campaniaCreada" }, decls: 48, vars: 14, consts: [["autoArticulo", "matAutocomplete"], ["pickerFechas", ""], ["customCell", ""], [1, "container"], [3, "formGroup"], [1, "campaign-info-card"], [1, "title-container"], [1, "form-grid"], ["appearance", "outline"], ["matInput", "", "formControlName", "nombreCampania", "placeholder", "Buscar art\xEDculo...", "autocomplete", "off", 3, "matAutocomplete"], ["matPrefix", ""], ["matSuffix", "", "mode", "indeterminate", "diameter", "20", "strokeWidth", "3", 1, "search-spinner"], ["mat-icon-button", "", "matSuffix", "", "type", "button", "aria-label", "Limpiar b\xFAsqueda"], [3, "displayWith"], [1, "articulo-mat-option", 3, "value"], ["disabled", ""], ["appearance", "outline", 1, "date-field"], [3, "rangePicker"], ["matStartDate", "", "formControlName", "fechaDesde", "placeholder", "Fecha Inicio"], ["matEndDate", "", "formControlName", "fechaHasta", "placeholder", "Fecha Fin"], ["matIconSuffix", "", 3, "for"], ["mat-icon-button", "", "matSuffix", "", "type", "button"], [1, "section-header"], ["mat-button", "", 1, "btn-premium-outline", 3, "click"], [3, "data", "columns", "displayedColumns", "cellTemplate"], [1, "footer-actions"], [3, "closeModal", "ofAgregada", "isOpen"], ["mat-icon-button", "", "matSuffix", "", "type", "button", "aria-label", "Limpiar b\xFAsqueda", 3, "click"], [1, "articulo-option"], [1, "articulo-codigo"], [1, "articulo-nombre"], ["mat-icon-button", "", "matSuffix", "", "type", "button", 3, "click"], ["mat-icon-button", "", "color", "warn", "title", "Eliminar"], ["mat-icon-button", "", "color", "warn", "title", "Eliminar", 3, "click"], ["text", "Guardar Campa\xF1a", "icon", "save", "color", "accent", 3, "buttonClick", "isLoading", "waitingText", "disabled"]], template: function GenerarPesajeCampania_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GenerarPesajeCampania, selectors: [["app-generar-pesaje-campania"]], outputs: { campaniaCreada: "campaniaCreada" }, decls: 48, vars: 16, consts: [["autoArticulo", "matAutocomplete"], ["pickerFechas", ""], ["customCell", ""], [1, "container"], [3, "formGroup"], [1, "campaign-info-card"], [1, "title-container"], [1, "form-grid"], ["appearance", "outline"], ["matInput", "", "formControlName", "nombreCampania", "placeholder", "Buscar art\xEDculo...", "autocomplete", "off", 3, "matAutocomplete"], ["matPrefix", ""], ["matSuffix", "", "mode", "indeterminate", "diameter", "20", "strokeWidth", "3", 1, "search-spinner"], ["mat-icon-button", "", "matSuffix", "", "type", "button", "aria-label", "Limpiar b\xFAsqueda"], [3, "displayWith"], [1, "articulo-mat-option", 3, "value"], ["disabled", ""], ["appearance", "outline", 1, "date-field"], [3, "rangePicker"], ["matStartDate", "", "formControlName", "fechaDesde", "placeholder", "Fecha Inicio"], ["matEndDate", "", "formControlName", "fechaHasta", "placeholder", "Fecha Fin"], ["matIconSuffix", "", 3, "for"], ["mat-icon-button", "", "matSuffix", "", "type", "button"], [1, "section-header"], ["mat-button", "", 1, "btn-premium-outline", 3, "click"], [3, "data", "columns", "displayedColumns", "cellTemplate"], [1, "footer-actions"], [3, "closeModal", "ofAgregada", "isOpen", "codArticulo", "ofsExistentes"], ["mat-icon-button", "", "matSuffix", "", "type", "button", "aria-label", "Limpiar b\xFAsqueda", 3, "click"], [1, "articulo-option"], [1, "articulo-codigo"], [1, "articulo-nombre"], ["mat-icon-button", "", "matSuffix", "", "type", "button", 3, "click"], ["mat-icon-button", "", "color", "warn", "title", "Eliminar"], ["mat-icon-button", "", "color", "warn", "title", "Eliminar", 3, "click"], ["text", "Guardar Campa\xF1a", "icon", "save", "color", "accent", 3, "buttonClick", "isLoading", "waitingText", "disabled"]], template: function GenerarPesajeCampania_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div", 3)(1, "mat-card")(2, "mat-card-content", 4)(3, "div", 5)(4, "div", 6)(5, "mat-icon");
       \u0275\u0275text(6, "assignment");
@@ -137325,7 +137642,7 @@ ${err2.error.error}`);
       \u0275\u0275elementEnd();
       \u0275\u0275conditionalCreate(16, GenerarPesajeCampania_Conditional_16_Template, 1, 0, "mat-progress-spinner", 11)(17, GenerarPesajeCampania_Conditional_17_Template, 3, 0, "button", 12);
       \u0275\u0275elementStart(18, "mat-autocomplete", 13, 0);
-      \u0275\u0275repeaterCreate(20, GenerarPesajeCampania_For_21_Template, 6, 3, "mat-option", 14, _forTrack011);
+      \u0275\u0275repeaterCreate(20, GenerarPesajeCampania_For_21_Template, 6, 3, "mat-option", 14, _forTrack012);
       \u0275\u0275conditionalCreate(22, GenerarPesajeCampania_Conditional_22_Template, 2, 0, "mat-option", 15);
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(23, "mat-form-field", 16)(24, "mat-label");
@@ -137393,7 +137710,7 @@ ${err2.error.error}`);
       \u0275\u0275advance();
       \u0275\u0275conditional(ctx.ordenesFabricacion().length > 0 ? 46 : -1);
       \u0275\u0275advance();
-      \u0275\u0275property("isOpen", ctx.modalService.isOpen());
+      \u0275\u0275property("isOpen", ctx.modalService.isOpen())("codArticulo", ctx.getCodArticuloSeleccionado())("ofsExistentes", ctx.ofsExistentes());
     }
   }, dependencies: [
     MatCard,
@@ -137554,8 +137871,8 @@ ${err2.error.error}`);
 </div>
 
 <!-- Modal Agregar OF reutilizable -->
-<app-agregar-of-modal [isOpen]="modalService.isOpen()" (closeModal)="modalService.closeModal()"
-    (ofAgregada)="agregarOF($event)">
+<app-agregar-of-modal [isOpen]="modalService.isOpen()" [codArticulo]="getCodArticuloSeleccionado()"
+    [ofsExistentes]="ofsExistentes()" (closeModal)="modalService.closeModal()" (ofAgregada)="agregarOF($event)">
 </app-agregar-of-modal>`, styles: ["/* src/app/features/bodega/gestion-campanias/components/generar-pesaje-campania/generar-pesaje-campania.scss */\n.container {\n  margin: auto;\n  max-width: 100%;\n}\nmat-card {\n  background-color: white;\n  border-radius: 0;\n  box-shadow: none;\n  overflow: hidden;\n  padding: 0;\n}\nmat-card mat-card-content {\n  padding: 0;\n}\n.campaign-info-card {\n  background: #f5f5f5;\n  padding: 24px;\n  border-radius: 12px;\n  border: 1px solid #e0e0e0;\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n}\n.campaign-info-card .title-container {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n.campaign-info-card .title-container h3 {\n  margin: 0;\n  font-size: 18px;\n  font-weight: 600;\n  color: #1f1f1f;\n}\n.campaign-info-card .title-container mat-icon {\n  color: #3f51b5;\n}\n.campaign-info-card .form-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 24px;\n  align-items: start;\n}\n.campaign-info-card .form-grid mat-form-field {\n  width: 100%;\n  margin-bottom: -1.25em;\n}\n@media (max-width: 768px) {\n  .campaign-info-card .form-grid mat-form-field {\n    margin-bottom: 0;\n  }\n}\n@media (max-width: 768px) {\n  .campaign-info-card .form-grid {\n    grid-template-columns: 1fr;\n    gap: 16px;\n  }\n}\n.section-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-bottom: 16px;\n  border-bottom: 2px solid #f5f5f5;\n}\n@media (max-width: 768px) {\n  .section-header {\n    flex-direction: column;\n    align-items: stretch;\n    gap: 16px;\n  }\n  .section-header button {\n    width: 100%;\n  }\n}\n.section-header .title-container {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n.section-header .title-container h3 {\n  margin: 0;\n  font-size: 18px;\n  font-weight: 600;\n  color: #1f1f1f;\n}\n.section-header .title-container mat-icon {\n  color: #3f51b5;\n}\n.btn-premium-outline {\n  border-radius: 30px;\n  border: 2px solid rgba(63, 81, 181, 0.2);\n  color: #3f51b5;\n  background: transparent;\n  padding: 0 24px;\n  height: 40px;\n  font-weight: 600;\n  box-shadow: none;\n  transition: all 0.3s ease;\n}\n.btn-premium-outline:hover {\n  background: rgba(63, 81, 181, 0.1);\n  border-color: #3f51b5;\n  transform: translateY(-2px);\n}\n.btn-premium-outline mat-icon {\n  margin-right: 4px;\n}\n.footer-actions {\n  display: flex;\n  justify-content: center;\n  margin-top: 16px;\n}\napp-table {\n  display: block;\n  border: 1px solid #e0e0e0;\n  border-radius: 12px;\n  overflow-x: auto;\n  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);\n}\n.search-spinner {\n  margin-right: 8px;\n}\n.articulo-mat-option {\n  height: auto;\n  min-height: 44px;\n  padding-top: 6px;\n  padding-bottom: 6px;\n}\n.articulo-option {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  line-height: 1.35;\n  width: 100%;\n  white-space: normal;\n}\n.articulo-option .articulo-codigo {\n  font-weight: 600;\n  color: #3f51b5;\n  white-space: nowrap;\n  flex-shrink: 0;\n}\n.articulo-option .articulo-nombre {\n  color: #1f1f1f;\n  white-space: normal;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  flex: 1;\n  min-width: 0;\n}\n/*# sourceMappingURL=generar-pesaje-campania.css.map */\n"] }]
   }], () => [], { campaniaCreada: [{
     type: Output
@@ -137987,6 +138304,14 @@ var DetallesCampania = class _DetallesCampania {
     /* istanbul ignore next */
     []
   ));
+  codArticuloCampania = signal("", ...ngDevMode ? [{ debugName: "codArticuloCampania" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  ofsExistentes = computed(() => this.detalles().map((d2) => d2.NRO_OF), ...ngDevMode ? [{ debugName: "ofsExistentes" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   isLoading = signal(true, ...ngDevMode ? [{ debugName: "isLoading" }] : (
     /* istanbul ignore next */
     []
@@ -138031,6 +138356,10 @@ var DetallesCampania = class _DetallesCampania {
     });
   }
   ngOnInit() {
+    const codArt = this.campania?.COD_ARTICULO || this.campania?.CodArticulo || "";
+    if (codArt) {
+      this.codArticuloCampania.set(String(codArt).trim());
+    }
     if (this.campania && this.campania.ID) {
       this.cargarDetalles(this.campania.ID);
     } else {
@@ -138072,6 +138401,12 @@ ${err2.error.error}`);
         return __spreadValues(__spreadValues({}, d2), ofData);
       });
       this.detalles.set(richDetalles);
+      if (!this.codArticuloCampania()) {
+        const codFromOf = richDetalles[0]?.CodArticulo || richDetalles[0]?.ItemCode || "";
+        if (codFromOf) {
+          this.codArticuloCampania.set(String(codFromOf).trim());
+        }
+      }
       const todasCerradas = ofsResults.every((res) => res.length > 0 && res[0].Estado === "Cerrado");
       this.campania.FINALIZADA = todasCerradas;
       this.isLoadingRows.set(false);
@@ -138132,6 +138467,18 @@ ${err2.error.error}`);
     });
   }
   abrirModalAgregarOf() {
+    if (!this.codArticuloCampania() && this.campania?.NOMBRE?.trim()) {
+      const nombre = this.campania.NOMBRE.trim();
+      this.pesajeCampaniaService.articulosFind(nombre).subscribe({
+        next: (articulos) => {
+          const match2 = (articulos || []).find((a2) => a2.Articulo?.trim().toLowerCase() === nombre.toLowerCase());
+          if (match2?.CodArticulo) {
+            this.codArticuloCampania.set(match2.CodArticulo.trim());
+          }
+        },
+        error: (err2) => console.error("Error buscando c\xF3digo de art\xEDculo de la campa\xF1a:", err2)
+      });
+    }
     this.isModalAgregarOpen.set(true);
   }
   cerrarModalAgregarOf() {
@@ -138214,7 +138561,7 @@ ${err2.error?.error || ""}`);
   static \u0275fac = function DetallesCampania_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _DetallesCampania)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DetallesCampania, selectors: [["app-detalles-campania"]], inputs: { campania: "campania" }, outputs: { campaniaEliminada: "campaniaEliminada", campaniaActualizada: "campaniaActualizada" }, features: [\u0275\u0275ProvidersFeature([DatePipe])], decls: 4, vars: 3, consts: [["customCell", ""], ["pickerFechas", ""], [1, "container"], [1, "loading-container"], [3, "closeModal", "ofAgregada", "isOpen", "btnText"], ["diameter", "40"], [1, "info-grid", 3, "formGroup"], [1, "info-grid"], [1, "section-title", 2, "display", "flex", "justify-content", "space-between", "align-items", "center"], [2, "display", "flex", "align-items", "center", "gap", "8px"], ["mat-raised-button", "", 1, "btn-premium-add", 3, "click"], [1, "table-container"], [1, "empty-state"], [2, "margin-top", "1rem"], [3, "buttonClick", "text", "icon", "color", "waitingText", "isLoading"], ["appearance", "outline", 1, "info-item"], ["matInput", "", "formControlName", "NombreCampania"], [3, "rangePicker"], ["matStartDate", "", "formControlName", "FechaDesde", "placeholder", "Fecha Inicio"], ["matEndDate", "", "formControlName", "FechaHasta", "placeholder", "Fecha Fin"], ["matIconSuffix", "", 3, "for"], ["mat-icon-button", "", "matSuffix", "", "type", "button"], [1, "info-item", 2, "display", "flex", "gap", "8px", "flex-direction", "row", "align-items", "center", "justify-content", "center"], ["mat-icon-button", "", "color", "warn", "type", "button", 3, "click", "disabled"], [3, "buttonClick", "icon", "color", "text", "waitingText", "isLoading"], ["mat-icon-button", "", "matSuffix", "", "type", "button", 3, "click"], [1, "info-item"], [1, "label"], [1, "value"], [1, "info-item", 2, "justify-content", "center", "align-items", "center"], ["mat-button", "", "color", "primary", 3, "click"], [2, "display", "flex", "gap", "0.5rem", "justify-content", "center"], ["mat-icon-button", "", "color", "warn", "aria-label", "Eliminar OF", "title", "Eliminar OF", 3, "click"], [3, "data", "columns", "displayedColumns", "cellTemplate"]], template: function DetallesCampania_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DetallesCampania, selectors: [["app-detalles-campania"]], inputs: { campania: "campania" }, outputs: { campaniaEliminada: "campaniaEliminada", campaniaActualizada: "campaniaActualizada" }, features: [\u0275\u0275ProvidersFeature([DatePipe])], decls: 4, vars: 5, consts: [["customCell", ""], ["pickerFechas", ""], [1, "container"], [1, "loading-container"], [3, "closeModal", "ofAgregada", "isOpen", "codArticulo", "ofsExistentes", "btnText"], ["diameter", "40"], [1, "info-grid", 3, "formGroup"], [1, "info-grid"], [1, "section-title", 2, "display", "flex", "justify-content", "space-between", "align-items", "center"], [2, "display", "flex", "align-items", "center", "gap", "8px"], ["mat-raised-button", "", 1, "btn-premium-add", 3, "click"], [1, "table-container"], [1, "empty-state"], [2, "margin-top", "1rem"], [3, "buttonClick", "text", "icon", "color", "waitingText", "isLoading"], ["appearance", "outline", 1, "info-item"], ["matInput", "", "formControlName", "NombreCampania"], [3, "rangePicker"], ["matStartDate", "", "formControlName", "FechaDesde", "placeholder", "Fecha Inicio"], ["matEndDate", "", "formControlName", "FechaHasta", "placeholder", "Fecha Fin"], ["matIconSuffix", "", 3, "for"], ["mat-icon-button", "", "matSuffix", "", "type", "button"], [1, "info-item", 2, "display", "flex", "gap", "8px", "flex-direction", "row", "align-items", "center", "justify-content", "center"], ["mat-icon-button", "", "color", "warn", "type", "button", 3, "click", "disabled"], [3, "buttonClick", "icon", "color", "text", "waitingText", "isLoading"], ["mat-icon-button", "", "matSuffix", "", "type", "button", 3, "click"], [1, "info-item"], [1, "label"], [1, "value"], [1, "info-item", 2, "justify-content", "center", "align-items", "center"], ["mat-button", "", "color", "primary", 3, "click"], [2, "display", "flex", "gap", "0.5rem", "justify-content", "center"], ["mat-icon-button", "", "color", "warn", "aria-label", "Eliminar OF", "title", "Eliminar OF", 3, "click"], [3, "data", "columns", "displayedColumns", "cellTemplate"]], template: function DetallesCampania_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div", 2);
       \u0275\u0275conditionalCreate(1, DetallesCampania_Conditional_1_Template, 4, 0, "div", 3)(2, DetallesCampania_Conditional_2_Template, 20, 7, "mat-card");
@@ -138230,7 +138577,7 @@ ${err2.error?.error || ""}`);
       \u0275\u0275advance();
       \u0275\u0275conditional(ctx.isLoading() ? 1 : 2);
       \u0275\u0275advance(2);
-      \u0275\u0275property("isOpen", ctx.isModalAgregarOpen())("btnText", "Guardar OF");
+      \u0275\u0275property("isOpen", ctx.isModalAgregarOpen())("codArticulo", ctx.codArticuloCampania())("ofsExistentes", ctx.ofsExistentes())("btnText", "Guardar OF");
     }
   }, dependencies: [
     CommonModule,
@@ -138414,7 +138761,8 @@ ${err2.error?.error || ""}`);
     }\r
 \r
     <!-- Modal Agregar OF reutilizable -->\r
-    <app-agregar-of-modal [isOpen]="isModalAgregarOpen()" (closeModal)="cerrarModalAgregarOf()"\r
+    <app-agregar-of-modal [isOpen]="isModalAgregarOpen()" [codArticulo]="codArticuloCampania()"\r
+        [ofsExistentes]="ofsExistentes()" (closeModal)="cerrarModalAgregarOf()"\r
         (ofAgregada)="onOfAgregada($event)" [btnText]="'Guardar OF'">\r
     </app-agregar-of-modal>\r
 </div>`, styles: ["/* src/app/features/bodega/gestion-campanias/components/detalles-campania/detalles-campania.scss */\n.container {\n  margin: auto;\n  max-width: 100%;\n}\n.loading-container {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 40px;\n  gap: 16px;\n  color: #525252;\n}\nmat-card {\n  background-color: white;\n  border-radius: 0;\n  box-shadow: none;\n  overflow: hidden;\n  padding: 0;\n}\nmat-card mat-card-content {\n  padding: 0;\n}\n.info-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));\n  gap: 16px;\n  margin-bottom: 24px;\n  padding: 25px 16px;\n  background-color: #f5f5f5;\n  border-radius: 8px;\n  border: 1px solid #e0e0e0;\n}\n.info-grid .info-item {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.info-grid .info-item .label {\n  font-size: 12px;\n  font-weight: 600;\n  color: #757575;\n  text-transform: uppercase;\n}\n.info-grid .info-item .value {\n  font-size: 15px;\n  font-weight: 500;\n  color: #1f1f1f;\n}\nform.info-grid {\n  grid-template-columns: 1fr 1fr auto;\n  align-items: center;\n}\nform.info-grid mat-form-field {\n  width: 100%;\n  margin-bottom: -1.25em;\n}\n@media (max-width: 768px) {\n  form.info-grid mat-form-field {\n    margin-bottom: 0;\n  }\n}\n@media (max-width: 768px) {\n  form.info-grid {\n    grid-template-columns: 1fr;\n  }\n}\n.section-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-bottom: 16px;\n  padding-bottom: 8px;\n  border-bottom: 1px solid #e0e0e0;\n}\n.section-title h4 {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 600;\n  color: #3a3a3a;\n}\n.section-title mat-icon {\n  color: #3f51b5;\n}\n.empty-state {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 32px;\n  color: #1f1f1f;\n  text-align: center;\n  background: #f5f5f5;\n  border-radius: 8px;\n  border: 1px dashed #c2c2c2;\n}\n.empty-state mat-icon {\n  font-size: 40px;\n  height: 40px;\n  width: 40px;\n  margin-bottom: 16px;\n  opacity: 0.5;\n}\n.empty-state p {\n  margin: 0;\n  font-size: 14px;\n}\n.table-container ::ng-deep .mat-column-Id {\n  width: 120px;\n  max-width: 120px;\n  padding: 0 8px !important;\n}\n/*# sourceMappingURL=detalles-campania.css.map */\n"] }]
@@ -139199,7 +139547,7 @@ function HotToastGroupItemComponent_Conditional_17_Template(rf, ctx) {
     \u0275\u0275styleMap(ctx_r0.toast.closeStyle);
   }
 }
-var _forTrack012 = ($index, $item) => $item.id;
+var _forTrack013 = ($index, $item) => $item.id;
 function HotToastComponent_Conditional_9_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0, "\n        ");
@@ -139335,7 +139683,7 @@ function HotToastComponent_Conditional_20_Template(rf, ctx) {
     \u0275\u0275text(0, "\n    ");
     \u0275\u0275elementStart(1, "div", 12);
     \u0275\u0275text(2, "\n      ");
-    \u0275\u0275repeaterCreate(3, HotToastComponent_Conditional_20_For_4_Template, 3, 6, null, null, _forTrack012);
+    \u0275\u0275repeaterCreate(3, HotToastComponent_Conditional_20_For_4_Template, 3, 6, null, null, _forTrack013);
     \u0275\u0275elementEnd();
     \u0275\u0275text(5, "\n    ");
   }
@@ -146014,7 +146362,7 @@ var MatChipsModule = class _MatChipsModule {
 // src/app/shared/buscador-universal/buscador-universal.ts
 var _c034 = (a0, a1) => ({ $implicit: a0, selected: a1 });
 var _c120 = (a0) => ({ $implicit: a0, selected: true });
-function _forTrack013($index, $item) {
+function _forTrack014($index, $item) {
   return this.getItemKey($item, $index);
 }
 function BuscadorUniversal_Conditional_6_Template(rf, ctx) {
@@ -146144,7 +146492,7 @@ function BuscadorUniversal_Conditional_10_Conditional_0_Template(rf, ctx) {
     \u0275\u0275text(2);
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(3, "div", 12);
-    \u0275\u0275repeaterCreate(4, BuscadorUniversal_Conditional_10_Conditional_0_For_5_Template, 4, 3, "mat-card", 13, _forTrack013, true);
+    \u0275\u0275repeaterCreate(4, BuscadorUniversal_Conditional_10_Conditional_0_For_5_Template, 4, 3, "mat-card", 13, _forTrack014, true);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -150040,7 +150388,7 @@ var MiCuentaServices = class _MiCuentaServices {
 })();
 
 // src/app/features/sap/clave-impresora/components/clave-impresora-modal/clave-impresora-modal.ts
-var _forTrack014 = ($index, $item) => $item.value;
+var _forTrack015 = ($index, $item) => $item.value;
 function ClaveImpresoraModal_Conditional_8_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "mat-error");
@@ -150156,7 +150504,7 @@ var ClaveImpresoraModal = class _ClaveImpresoraModal {
       \u0275\u0275text(13, "print");
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(14, "mat-select", 5);
-      \u0275\u0275repeaterCreate(15, ClaveImpresoraModal_For_16_Template, 2, 2, "mat-option", 6, _forTrack014);
+      \u0275\u0275repeaterCreate(15, ClaveImpresoraModal_For_16_Template, 2, 2, "mat-option", 6, _forTrack015);
       \u0275\u0275elementEnd();
       \u0275\u0275conditionalCreate(17, ClaveImpresoraModal_Conditional_17_Template, 2, 0, "mat-error");
       \u0275\u0275elementEnd();
@@ -151192,7 +151540,7 @@ var _c311 = ["navUserEl"];
 var _c410 = ["navItemsEl"];
 var _c58 = ["navFooterEl"];
 var _c66 = ["measureWrapperEl"];
-function _forTrack015($index, $item) {
+function _forTrack016($index, $item) {
   return this.getDropdownKey($item);
 }
 var _forTrack12 = ($index, $item) => $item.name;
@@ -151826,7 +152174,7 @@ function NavBarMenu_Conditional_22_Template(rf, ctx) {
     \u0275\u0275text(7, "expand_more");
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(8, "div", 35);
-    \u0275\u0275repeaterCreate(9, NavBarMenu_Conditional_22_For_10_Template, 2, 2, null, null, _forTrack015, true);
+    \u0275\u0275repeaterCreate(9, NavBarMenu_Conditional_22_For_10_Template, 2, 2, null, null, _forTrack016, true);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
@@ -152337,7 +152685,7 @@ var NavBarMenu = class _NavBarMenu {
       \u0275\u0275text(17);
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(18, "div", 17, 4);
-      \u0275\u0275repeaterCreate(20, NavBarMenu_For_21_Template, 2, 2, null, null, _forTrack015, true);
+      \u0275\u0275repeaterCreate(20, NavBarMenu_For_21_Template, 2, 2, null, null, _forTrack016, true);
       \u0275\u0275conditionalCreate(22, NavBarMenu_Conditional_22_Template, 11, 2, "div", 18);
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(23, "div", 19, 5)(25, "button", 20);
@@ -152348,7 +152696,7 @@ var NavBarMenu = class _NavBarMenu {
       \u0275\u0275text(27, "logout");
       \u0275\u0275elementEnd()()();
       \u0275\u0275elementStart(28, "div", 22, 6);
-      \u0275\u0275repeaterCreate(30, NavBarMenu_For_31_Template, 2, 1, null, null, _forTrack015, true);
+      \u0275\u0275repeaterCreate(30, NavBarMenu_For_31_Template, 2, 1, null, null, _forTrack016, true);
       \u0275\u0275elementStart(32, "button", 23)(33, "mat-icon", 21);
       \u0275\u0275text(34, "more_horiz");
       \u0275\u0275elementEnd();

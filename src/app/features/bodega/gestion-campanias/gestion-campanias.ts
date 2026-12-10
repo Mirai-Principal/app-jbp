@@ -14,8 +14,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { Campania } from './models/models';
 import { ModalService } from '../../../shared/modal/services/modal.service';
 import { DetallesCampania } from "./components/detalles-campania/detalles-campania";
-import { forkJoin, of, from } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap, startWith, finalize, catchError, tap, mergeMap, map } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { debounceTime, switchMap, startWith, finalize, catchError, tap } from 'rxjs/operators';
 import { LoaderPage } from "../../../shared/loader-page/loader-page";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { SweetAlertService } from '../../../shared/alert/services/sweet-alert.service';
@@ -72,13 +72,15 @@ export class GestionCampanias {
   campaniaSeleccionada = signal<Campania | null>(null);
 
   columns: TableColumn[] = [
-    { columnDef: 'Nombre', header: 'Nombre Campaña', cell: (element: Campania) => `${element.NOMBRE}` },
-    { columnDef: 'FechaDesde', header: 'Fecha Desde', cell: (element: Campania) => this.datePipe.transform(element.FECHA_DESDE, 'dd/MM/yyyy', 'UTC') || '' },
-    { columnDef: 'FechaHasta', header: 'Fecha Hasta', cell: (element: Campania) => this.datePipe.transform(element.FECHA_HASTA, 'dd/MM/yyyy', 'UTC') || '' },
-    { columnDef: 'Estado', header: 'Estado', cell: (element: Campania) => element.FINALIZADA === undefined ? '' : (element.FINALIZADA ? 'Finalizada' : 'Activa') },
+    { columnDef: 'CodArticulo', header: 'Cod. Artículo', cell: (element: Campania) => element.COD_ARTICULO || '—' },
+    { columnDef: 'Nombre', header: 'Artículo Semielaborado', cell: (element: Campania) => `${element.NOMBRE}` },
+    { columnDef: 'Descripcion', header: 'Descripción', cell: (element: Campania) => element.DESCRIPCION || '—' },
+    { columnDef: 'FechaDesde', header: 'Fecha Desde', cell: (element: Campania) => this.formatearFecha(element.FECHA_DESDE) },
+    { columnDef: 'FechaHasta', header: 'Fecha Hasta', cell: (element: Campania) => this.formatearFecha(element.FECHA_HASTA) },
+    { columnDef: 'Estado', header: 'Estado', cell: (element: Campania) => this.getEstadoCampania(element) },
     { columnDef: 'Id', header: 'Acciones', cell: (element: Campania) => `${element.ID}` },
   ];
-  displayedColumns: string[] = ['Nombre', 'FechaDesde', 'FechaHasta', 'Estado', 'Id',];
+  displayedColumns: string[] = ['CodArticulo', 'Nombre', 'Descripcion', 'FechaDesde', 'FechaHasta', 'Estado', 'Id'];
 
   constructor(private fb: FormBuilder) {
     this.dateRangeForm = this.fb.group({
@@ -97,7 +99,6 @@ export class GestionCampanias {
           .pipe(finalize(() => this.isSearchingDate.set(false)))
           .subscribe(res => {
             this.campanias.set(res);
-            this.verificarEstadosConcurrencia(res);
           });
       } else if (!val.start && !val.end) {
         // Al limpiar las fechas, recarga todas las campañas directamente para evitar bloqueos
@@ -113,7 +114,6 @@ export class GestionCampanias {
           .subscribe(res => {
             if (res) {
               this.campanias.set(res);
-              this.verificarEstadosConcurrencia(res);
             }
           });
       }
@@ -168,46 +168,36 @@ export class GestionCampanias {
       })
     ).subscribe(res => {
       this.campanias.set(res);
-      this.verificarEstadosConcurrencia(res);
     });
+  }
+
+  esCampaniaFinalizada(campania: Campania): boolean {
+    const estado = (campania?.ESTADO || '').trim().toUpperCase();
+    if (estado) return estado === 'FINALIZADO';
+    return Boolean(campania?.FINALIZADA);
+  }
+
+  getEstadoCampania(campania: Campania): string {
+    const estado = (campania?.ESTADO || '').trim().toUpperCase();
+    if (estado) return estado;
+    return campania?.FINALIZADA ? 'FINALIZADO' : 'ACTIVA';
+  }
+
+  formatearFecha(fecha?: string | null): string {
+    if (!fecha) return '—';
+    const str = String(fecha).trim();
+    if (!str) return '—';
+    const hasRealTime =
+      /[T ]\d{2}:\d{2}/.test(str) &&
+      !/[T ]00:00(:00(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/.test(str);
+    const formato = hasRealTime ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy';
+    const tz = /Z$/i.test(str) ? 'UTC' : undefined;
+    return this.datePipe.transform(str, formato, tz) || str;
   }
 
   cargarCampanias() {
     // Forzar actualización del stream reactivo para recargar los datos
     this.searchControl.setValue(this.searchControl.value);
-  }
-
-  verificarEstadosConcurrencia(campanias: Campania[]) {
-    if (!campanias || campanias.length === 0) return;
-    
-    // Procesar máximo 3 campañas a la vez para no saturar el servidor
-    from(campanias).pipe(
-      mergeMap(campania => {
-        return this.pesajeCampaniaService.obtenerCampania(campania.ID).pipe(
-          switchMap(detalles => {
-            if (detalles.length === 0) {
-              campania.FINALIZADA = undefined;
-              return of(campania);
-            }
-            const ofRequests = detalles.map(d => this.pesajeCampaniaService.buscarOF(Number(d.NRO_OF)));
-            return forkJoin(ofRequests).pipe(
-              map(ofsResults => {
-                const todasCerradas = ofsResults.every((res: any) => res.length > 0 && res[0].Estado === 'Cerrado');
-                campania.FINALIZADA = todasCerradas;
-                return campania;
-              })
-            );
-          }),
-          catchError(err => {
-            console.error(`Error al verificar estado de campaña ${campania.ID}:`, err);
-            return of(campania); // Continuar aunque falle una
-          })
-        );
-      }, 3) // <-- LÍMITE DE CONCURRENCIA: 3 peticiones simultáneas máximo
-    ).subscribe(() => {
-      // Se actualiza a medida que se resuelven
-      this.campanias.update(c => [...c]);
-    });
   }
 
 

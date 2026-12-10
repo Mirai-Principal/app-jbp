@@ -1,14 +1,27 @@
+export type EstadoCampania = 'ACTIVA' | 'FINALIZADO';
+export type EstadoPesajeOf = 'PENDIENTE' | 'FINALIZADO';
+
 export interface Campania {
     ID: number;
     NOMBRE: string;
+    COD_ARTICULO?: string;
+    DESCRIPCION?: string | null;
     FECHA_DESDE: string;
     FECHA_HASTA: string;
+    ESTADO?: EstadoCampania | string;
     FINALIZADA?: boolean;
 }
 
 export interface CampaniaDetalles {
     NRO_OF: string;
     ID_ST: number;
+    LOTE?: string;
+    FECHA_INICIO?: string | null;
+    FECHA_FINALIZACION?: string | null;
+    FECHA_FABRICACION?: string | null;
+    ESTADO_OF?: string;
+    ESTADO_PESAJE?: EstadoPesajeOf | string;
+    FECHA_CIERRE_PESAJE?: string | null;
 }
 
 export interface UbicacionLoteMsg {

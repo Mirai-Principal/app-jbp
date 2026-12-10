@@ -99,3 +99,142 @@
         opacity: 0.7;
     }
 }
+
+.ofs-liberadas-section {
+    background-color: $gray-100;
+    border: 1px solid $gray-200;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ofs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ofs-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: $gray-800;
+    font-size: 0.95rem;
+
+    mat-icon {
+        color: $primary;
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.ofs-count {
+    background: $primary-alpha-10;
+    color: $primary;
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.ofs-hint,
+.ofs-loading,
+.ofs-empty {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: $gray-600;
+    font-size: 0.875rem;
+    padding: 0.35rem 0;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+}
+
+.ofs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    max-height: 190px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.of-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid $gray-200;
+    background: $white;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+        border-color: $primary;
+        background: $primary-alpha-10;
+    }
+
+    &.selected {
+        border-color: $primary;
+        background: $primary-alpha-20;
+
+        .of-select-icon {
+            color: $primary;
+        }
+    }
+
+    &.added,
+    &:disabled {
+        background: $gray-100;
+        border-color: $gray-300;
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+}
+
+.of-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.of-num {
+    font-weight: 600;
+    color: $gray-800;
+    font-size: 0.9rem;
+}
+
+.of-lote {
+    color: $gray-600;
+    font-size: 0.8rem;
+}
+
+.of-badge-added {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $gray-600;
+    background: $gray-200;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.of-select-icon {
+    color: $gray-600;
+    flex-shrink: 0;
+}

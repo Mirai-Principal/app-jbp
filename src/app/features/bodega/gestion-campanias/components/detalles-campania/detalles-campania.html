@@ -35,8 +35,13 @@
                     }
                 </mat-form-field>
 
-                <div class="info-item"
-                    style="display: flex; gap: 8px; flex-direction: row; align-items: center; justify-content: center;">
+                <mat-form-field appearance="outline" class="info-item full-span">
+                    <mat-label>Descripción (opcional)</mat-label>
+                    <input matInput formControlName="Descripcion"
+                        placeholder="Observaciones o detalle adicional de la campaña">
+                </mat-form-field>
+
+                <div class="info-item full-span actions-row">
                     <button mat-icon-button color="warn" (click)="toggleEdit()" type="button" [disabled]="isUpdating()">
                         <mat-icon>close</mat-icon>
                     </button>
@@ -48,25 +53,35 @@
             } @else {
             <div class="info-grid">
                 <div class="info-item">
+                    <span class="label">Cod. Artículo:</span>
+                    <span class="value">{{ campania.COD_ARTICULO || codArticuloCampania() || '—' }}</span>
+                </div>
+                <div class="info-item">
                     <span class="label">Nombre:</span>
                     <span class="value">{{ campania.NOMBRE }}</span>
                 </div>
                 <div class="info-item">
+                    <span class="label">Descripción:</span>
+                    <span class="value">{{ campania.DESCRIPCION || '—' }}</span>
+                </div>
+                <div class="info-item">
                     <span class="label">Fecha Desde:</span>
-                    <span class="value">{{ campania.FECHA_DESDE | date:'dd/MM/yyyy' }}</span>
+                    <span class="value">{{ formatearFecha(campania.FECHA_DESDE) }}</span>
                 </div>
                 <div class="info-item">
                     <span class="label">Fecha Hasta:</span>
-                    <span class="value">{{ campania.FECHA_HASTA | date:'dd/MM/yyyy' }}</span>
+                    <span class="value">{{ formatearFecha(campania.FECHA_HASTA) }}</span>
                 </div>
                 <div class="info-item">
                     <span class="label">Estado:</span>
-                    @if (detalles() && detalles().length > 0) {
-                    <span class="value">{{ campania.FINALIZADA ? 'Finalizada' : 'Activa' }}</span>
-                    }
+                    <span class="estado-badge" [class.finalizado]="isFinalizada()"
+                        [class.activa]="!isFinalizada()">
+                        {{ getEstadoCampania() }}
+                    </span>
                 </div>
                 <div class="info-item" style="justify-content: center; align-items: center;">
-                    <button mat-button color="primary" (click)="toggleEdit()">
+                    <button mat-button color="primary" (click)="toggleEdit()" [disabled]="isFinalizada()"
+                        [title]="isFinalizada() ? 'Campaña finalizada: no se puede editar' : 'Editar Info'">
                         <mat-icon>edit</mat-icon>
                         Editar Info
                     </button>
@@ -79,7 +94,9 @@
                     <mat-icon>list_alt</mat-icon>
                     <h4>Órdenes de Fabricación asociadas</h4>
                 </div>
-                <button mat-raised-button class="btn-premium-add" (click)="abrirModalAgregarOf()">
+                <button mat-raised-button class="btn-premium-add" (click)="abrirModalAgregarOf()"
+                    [disabled]="isFinalizada()"
+                    [title]="isFinalizada() ? 'Campaña finalizada: no se pueden agregar OFs' : 'Agregar OF'">
                     <mat-icon>add</mat-icon> Agregar OF
                 </button>
             </div>
@@ -88,10 +105,18 @@
                 @if (column.columnDef === 'Acciones') {
                 <div style="display: flex; gap: 0.5rem; justify-content: center;">
                     <button mat-icon-button color="warn" (click)="eliminarOf(element.NRO_OF)" aria-label="Eliminar OF"
-                        title="Eliminar OF">
+                        [disabled]="isFinalizada() || esOfFinalizada(element)"
+                        [title]="isFinalizada() ? 'Campaña finalizada: no se puede eliminar' : (esOfFinalizada(element) ? 'Pesaje finalizado: no se puede eliminar esta OF' : 'Eliminar OF')">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
+                } @else if (column.columnDef === 'ESTADO_PESAJE') {
+                <span class="estado-badge" [class.finalizado]="esOfFinalizada(element)"
+                    [class.pendiente]="!esOfFinalizada(element)">
+                    {{ element.ESTADO_PESAJE || 'PENDIENTE' }}
+                </span>
+                } @else if (column.columnDef === 'Articulo') {
+                <small>{{ column.cell ? column.cell(element) : element[column.columnDef] }}</small>
                 } @else {
                 {{ column.cell ? column.cell(element) : element[column.columnDef] }}
                 }
@@ -99,16 +124,9 @@
 
             @if (detalles() && detalles().length > 0) {
             <div class="table-container">
-                @if (isLoadingRows()) {
-                <div class="loading-container">
-                    <mat-spinner diameter="40"></mat-spinner>
-                    <p>Cargando OFs...</p>
-                </div>
-                } @else {
                 <app-table [data]="detalles()" [columns]="columns" [displayedColumns]="displayedColumns"
                     [cellTemplate]="customCell">
                 </app-table>
-                }
             </div>
             } @else {
             <div class="empty-state">
@@ -118,7 +136,8 @@
             }
             <div style="margin-top: 1rem;">
                 <app-button-loader [text]="'Eliminar Campaña'" [icon]="'delete'" [color]="'warn'"
-                    [waitingText]="'Eliminando...'" [isLoading]="isDeleting()" (buttonClick)="eliminarCampania()">
+                    [waitingText]="'Eliminando...'" [isLoading]="isDeleting()" [disabled]="isFinalizada()"
+                    (buttonClick)="eliminarCampania()">
                 </app-button-loader>
             </div>
         </mat-card-content>
@@ -126,7 +145,8 @@
     }
 
     <!-- Modal Agregar OF reutilizable -->
-    <app-agregar-of-modal [isOpen]="isModalAgregarOpen()" (closeModal)="cerrarModalAgregarOf()"
+    <app-agregar-of-modal [isOpen]="isModalAgregarOpen()" [codArticulo]="codArticuloCampania()"
+        [ofsExistentes]="ofsExistentes()" (closeModal)="cerrarModalAgregarOf()"
         (ofAgregada)="onOfAgregada($event)" [btnText]="'Guardar OF'">
     </app-agregar-of-modal>
 </div>

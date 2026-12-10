@@ -64,6 +64,10 @@ mat-card {
             grid-template-columns: 1fr;
             gap: 16px;
         }
+
+        .full-span {
+            grid-column: 1 / -1;
+        }
     }
 }
 
@@ -172,5 +176,72 @@ app-table {
         word-break: break-word;
         flex: 1;
         min-width: 0;
+    }
+}
+
+.articulo-seleccionado-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: $white;
+    border: 1px solid $primary-alpha-30;
+    border-left: 4px solid $primary;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px $primary-alpha-10;
+
+    .selected-icon {
+        color: #2e7d32;
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .selected-content {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .selected-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: $gray-600;
+    }
+
+    .selected-details {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .selected-code {
+        background: $primary-alpha-10;
+        color: $primary;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 2px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    .selected-name {
+        color: $gray-800;
+        font-weight: 600;
+        font-size: 0.95rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .selected-clear-btn {
+        color: $gray-600;
+        flex-shrink: 0;
     }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, OnInit, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule, DatePipe, formatDate } from '@angular/common';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,7 +15,6 @@ import { Table, TableColumn } from '../../../../../shared/table/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DetallesOf } from '../detalles-of/detalles-of';
 import { ButtonLoader } from '../../../../../shared/button-loader/button-loader';
-import { forkJoin } from 'rxjs';
 import { AgregarOfModal } from '../agregar-of-modal/agregar-of-modal';
 
 @Component({
@@ -48,24 +47,29 @@ export class DetallesCampania implements OnInit {
   private dialog = inject(MatDialog);
   private alertService = inject(SweetAlertService);
   private fb = inject(FormBuilder);
+  private datePipe = inject(DatePipe);
 
   detalles = signal<any[]>([]);
+  codArticuloCampania = signal<string>('');
+  ofsExistentes = computed(() => this.detalles().map(d => d.NRO_OF));
   isLoading = signal(true);
   isDeleting = signal(false);
   isEditing = signal(false);
   isUpdating = signal(false);
-  isLoadingRows = signal(false);
   isModalAgregarOpen = signal(false);
+  isFinalizada = signal(false);
   form: FormGroup;
 
   columns: TableColumn[] = [
     { columnDef: 'NRO_OF', header: 'Num. OF' },
-    { columnDef: 'Lote', header: 'Lote' },
-    { columnDef: 'Articulo', header: 'Articulo' },
-    { columnDef: 'FechaInicio', header: 'Fecha de Inicio' },
-    { columnDef: 'FechaFinalizacion', header: 'Fecha de Finalización' },
-    { columnDef: 'FechaFabricacion', header: 'Fecha de Fabricación' },
-    { columnDef: 'Estado', header: 'Estado' },
+    { columnDef: 'LOTE', header: 'Lote', cell: (el: any) => el.LOTE ?? el.Lote ?? '' },
+    { columnDef: 'Articulo', header: 'Articulo', cell: (el: any) => el.ARTICULO || el.Articulo || this.campania?.NOMBRE || '' },
+    { columnDef: 'FECHA_INICIO', header: 'Fecha de Inicio', cell: (el: any) => this.formatearFecha(el.FECHA_INICIO ?? el.FechaInicio) },
+    { columnDef: 'FECHA_FINALIZACION', header: 'Fecha de Finalización', cell: (el: any) => this.formatearFecha(el.FECHA_FINALIZACION ?? el.FechaFinalizacion) },
+    { columnDef: 'FECHA_FABRICACION', header: 'Fecha de Fabricación', cell: (el: any) => this.formatearFecha(el.FECHA_FABRICACION ?? el.FechaFabricacion) },
+    { columnDef: 'ESTADO_OF', header: 'Estado OF', cell: (el: any) => el.ESTADO_OF ?? el.Estado ?? '' },
+    { columnDef: 'ESTADO_PESAJE', header: 'Estado Pesaje' },
+    { columnDef: 'FECHA_CIERRE_PESAJE', header: 'Cierre Pesaje', cell: (el: any) => this.formatearFecha(el.FECHA_CIERRE_PESAJE) },
     { columnDef: 'Acciones', header: 'Acciones' }
   ];
   displayedColumns = [...this.columns.map(c => c.columnDef)];
@@ -73,12 +77,20 @@ export class DetallesCampania implements OnInit {
   constructor() {
     this.form = this.fb.group({
       NombreCampania: [{ value: '', disabled: true }],
+      Descripcion: [''],
       FechaDesde: ['', Validators.required],
       FechaHasta: ['', Validators.required]
     });
   }
 
   ngOnInit() {
+    this.isFinalizada.set(
+      this.esEstadoCampaniaFinalizado(this.campania?.ESTADO) || Boolean(this.campania?.FINALIZADA)
+    );
+    const codArt = this.campania?.COD_ARTICULO || (this.campania as any)?.CodArticulo || '';
+    if (codArt) {
+      this.codArticuloCampania.set(String(codArt).trim());
+    }
     if (this.campania && this.campania.ID) {
       this.cargarDetalles(this.campania.ID);
     } else {
@@ -89,9 +101,10 @@ export class DetallesCampania implements OnInit {
   cargarDetalles(id: number) {
     this.pesajeCampaniaService.obtenerCampania(id).subscribe({
       next: (res) => {
-        this.detalles.set(res);
+        const lista = res || [];
+        this.detalles.set(lista);
+        this.actualizarEstadoDesdeDatos(lista);
         this.isLoading.set(false);
-        this.verificarEstadoCampania();
       },
       error: (err) => {
         this.alertService.error('Error', `❌ ${err.error.message}\n${err.error.error}`);
@@ -100,31 +113,53 @@ export class DetallesCampania implements OnInit {
     });
   }
 
-  verificarEstadoCampania() {
-    this.isLoadingRows.set(true);
-    const detallesBase = this.detalles();
-    if (detallesBase.length === 0) {
-      this.campania.FINALIZADA = undefined;
-      this.isLoadingRows.set(false);
+  private actualizarEstadoDesdeDatos(detallesList: any[]) {
+    const yaFinalizadaBD = this.esEstadoCampaniaFinalizado(this.campania?.ESTADO);
+    if (detallesList.length === 0) {
+      this.campania.FINALIZADA = yaFinalizadaBD ? true : undefined;
+      this.isFinalizada.set(yaFinalizadaBD);
       return;
     }
-    const ofRequests = detallesBase.map(d => this.pesajeCampaniaService.buscarOF(Number(d.NRO_OF)));
-    forkJoin(ofRequests).subscribe(ofsResults => {
-      // Unir los datos básicos (ID_ST, NRO_OF) con la información completa de la OF
-      const richDetalles = detallesBase.map((d, i) => {
-        let ofData = ofsResults[i] && ofsResults[i].length > 0 ? ofsResults[i][0] : {};
-        // Limpiar la porción de tiempo de las fechas para la tabla
-        if (ofData.FechaFabricacion) ofData.FechaFabricacion = ofData.FechaFabricacion.split('T')[0];
-        if (ofData.FechaFinalizacion) ofData.FechaFinalizacion = ofData.FechaFinalizacion.split('T')[0];
-        if (ofData.FechaInicio) ofData.FechaInicio = ofData.FechaInicio.split('T')[0];
-        return { ...d, ...ofData };
-      });
-      this.detalles.set(richDetalles);
 
-      const todasCerradas = ofsResults.every((res: any) => res.length > 0 && res[0].Estado === 'Cerrado');
-      this.campania.FINALIZADA = todasCerradas;
-      this.isLoadingRows.set(false);
+    const todasPesadas = detallesList.every(item => this.esOfFinalizada(item));
+    const ningunaLiberada = detallesList.every(item => {
+      const est = (item.ESTADO_OF ?? item.Estado ?? '').trim().toLowerCase();
+      return est !== '' && est !== 'liberado';
     });
+    const finalizada = yaFinalizadaBD || todasPesadas || ningunaLiberada;
+
+    this.campania.FINALIZADA = finalizada;
+    if (finalizada) {
+      this.campania.ESTADO = 'FINALIZADO';
+      this.isEditing.set(false);
+      this.isModalAgregarOpen.set(false);
+    }
+    this.isFinalizada.set(finalizada);
+  }
+
+  esEstadoCampaniaFinalizado(estado?: string | null): boolean {
+    return (estado || '').trim().toUpperCase() === 'FINALIZADO';
+  }
+
+  getEstadoCampania(): string {
+    if (this.isFinalizada()) return 'FINALIZADO';
+    return (this.campania?.ESTADO || 'ACTIVA').trim().toUpperCase();
+  }
+
+  esOfFinalizada(ofItem: any): boolean {
+    return (ofItem?.ESTADO_PESAJE || '').trim().toUpperCase() === 'FINALIZADO';
+  }
+
+  formatearFecha(fecha?: string | null): string {
+    if (!fecha) return '—';
+    const str = String(fecha).trim();
+    if (!str) return '—';
+    const hasRealTime =
+      /[T ]\d{2}:\d{2}/.test(str) &&
+      !/[T ]00:00(:00(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/.test(str);
+    const formato = hasRealTime ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy';
+    const tz = /Z$/i.test(str) ? 'UTC' : undefined;
+    return this.datePipe.transform(str, formato, tz) || str;
   }
 
   abrirDetallesST(idST: number, nroOF: string) {
@@ -136,6 +171,9 @@ export class DetallesCampania implements OnInit {
   }
 
   eliminarOf(nroOf: string) {
+    if (this.isFinalizada()) return;
+    const ofActual = this.detalles().find(d => d.NRO_OF == nroOf);
+    if (ofActual && this.esOfFinalizada(ofActual)) return;
     this.alertService.confirm({
       title: '¿Eliminar OF?',
       message: `¿Estás seguro de eliminar la OF ${nroOf} de esta campaña?`,
@@ -159,6 +197,7 @@ export class DetallesCampania implements OnInit {
   }
 
   eliminarCampania() {
+    if (this.isFinalizada()) return;
     this.alertService.confirm({
       title: '¿Estás seguro?',
       message: 'Esta acción eliminará la campaña permanentemente.',
@@ -183,6 +222,21 @@ export class DetallesCampania implements OnInit {
   }
 
   abrirModalAgregarOf() {
+    if (this.isFinalizada()) return;
+    if (!this.codArticuloCampania() && this.campania?.NOMBRE?.trim()) {
+      const nombre = this.campania.NOMBRE.trim();
+      this.pesajeCampaniaService.articulosFind(nombre).subscribe({
+        next: (articulos) => {
+          const match = (articulos || []).find(
+            a => a.Articulo?.trim().toLowerCase() === nombre.toLowerCase()
+          );
+          if (match?.CodArticulo) {
+            this.codArticuloCampania.set(match.CodArticulo.trim());
+          }
+        },
+        error: (err) => console.error('Error buscando código de artículo de la campaña:', err)
+      });
+    }
     this.isModalAgregarOpen.set(true);
   }
 
@@ -191,6 +245,7 @@ export class DetallesCampania implements OnInit {
   }
 
   onOfAgregada(ofDetalle: any) {
+    if (this.isFinalizada()) return;
     if (ofDetalle) {
       // Verificar si ya existe en la campaña actual
       const existe = this.detalles().find(d => d.NRO_OF == ofDetalle.DocNum);
@@ -202,7 +257,13 @@ export class DetallesCampania implements OnInit {
       this.isLoading.set(true);
       const payload = [{
         campaniaId: this.campania.ID.toString(),
-        DocNum: ofDetalle.DocNum
+        DocNum: ofDetalle.DocNum,
+        IdST: ofDetalle.IdST || 0,
+        Lote: ofDetalle.Lote || '',
+        FechaInicio: ofDetalle.FechaInicio || null,
+        FechaFinalizacion: ofDetalle.FechaFinalizacion || null,
+        FechaFabricacion: ofDetalle.FechaFabricacion || null,
+        Estado: ofDetalle.Estado || ''
       }];
 
       this.pesajeCampaniaService.crearDetalleCampania(payload).subscribe({
@@ -221,6 +282,7 @@ export class DetallesCampania implements OnInit {
 
   toggleEdit() {
     if (!this.isEditing()) {
+      if (this.isFinalizada()) return;
       // Convertir '2026-07-11T00:00:00' a '2026/07/11' asegura que el Datepicker lo lea en horario local exacto
       const safeLocalDate = (dateStr: string) => {
         if (!dateStr) return '';
@@ -230,6 +292,7 @@ export class DetallesCampania implements OnInit {
 
       this.form.patchValue({
         NombreCampania: this.campania.NOMBRE,
+        Descripcion: this.campania.DESCRIPCION || '',
         FechaDesde: safeLocalDate(this.campania.FECHA_DESDE),
         FechaHasta: safeLocalDate(this.campania.FECHA_HASTA)
       });
@@ -238,6 +301,7 @@ export class DetallesCampania implements OnInit {
   }
 
   guardarEdicion() {
+    if (this.isFinalizada()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -249,6 +313,7 @@ export class DetallesCampania implements OnInit {
 
     const datos = {
       NombreCampania: this.campania.NOMBRE,
+      Descripcion: (this.form.value.Descripcion || '').trim(),
       FechaDesde: fd ? formatDate(fd, 'yyyy-MM-dd', 'en-US') : '',
       FechaHasta: fh ? formatDate(fh, 'yyyy-MM-dd', 'en-US') : ''
     };
@@ -260,6 +325,8 @@ export class DetallesCampania implements OnInit {
         const updatedCampania = {
           ...this.campania,
           NOMBRE: datos.NombreCampania,
+          DESCRIPCION: datos.Descripcion,
+          ESTADO: this.campania.ESTADO || 'ACTIVA',
           FECHA_DESDE: datos.FechaDesde ? datos.FechaDesde + 'T00:00:00' : '',
           FECHA_HASTA: datos.FechaHasta ? datos.FechaHasta + 'T00:00:00' : ''
         };

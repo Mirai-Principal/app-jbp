@@ -1,0 +1,20 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { GetUrlEndpointService } from '../../core/services/get-url-endpoint.service';
+import { OfLiberadaPesaje } from './bodega.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class BodegaService {
+    // DI
+  private getUrlEndpointService = inject(GetUrlEndpointService);
+  private http = inject(HttpClient)
+
+  getOfLiberadasPesaje(codArticulo: string): Observable<OfLiberadaPesaje[]> {
+    const url = `${this.getUrlEndpointService.backend_api}/of/getOfLiberadasPesaje/${encodeURIComponent(codArticulo)}`;
+    return this.http.get<OfLiberadaPesaje[]>(url);
+  }
+
+}

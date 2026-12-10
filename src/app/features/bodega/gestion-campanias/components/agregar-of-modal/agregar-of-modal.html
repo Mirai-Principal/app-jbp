@@ -1,11 +1,66 @@
 <!-- Modal Agregar OF -->
 <app-modal [isOpen]="isOpen" title="Agregar Orden de Fabricación" [closeOnBackdropClick]="true"
-    (close)="closeModal.emit()" (backdropClick)="closeModal.emit()" maxWidth="500px">
+    (close)="closeModal.emit()" (backdropClick)="closeModal.emit()" maxWidth="560px">
     <div class="modal-form">
+        <div class="ofs-liberadas-section">
+            <div class="ofs-header">
+                <div class="ofs-title">
+                    <mat-icon>inventory_2</mat-icon>
+                    <span>OFs liberadas del artículo</span>
+                    @if (codArticulo && !isLoadingOfs()) {
+                    <span class="ofs-count">{{ ofsLiberadas().length }}</span>
+                    }
+                </div>
+                @if (codArticulo) {
+                <button mat-icon-button type="button" (click)="cargarOfsLiberadas(codArticulo)"
+                    [disabled]="isLoadingOfs()" title="Recargar OFs">
+                    <mat-icon>refresh</mat-icon>
+                </button>
+                }
+            </div>
+
+            @if (!codArticulo) {
+            <div class="ofs-hint">
+                <mat-icon>info_outline</mat-icon>
+                <span>Seleccione un artículo semielaborado para listar sus OFs liberadas, o busque por número de OF.</span>
+            </div>
+            } @else if (isLoadingOfs()) {
+            <div class="ofs-loading">
+                <mat-progress-spinner mode="indeterminate" diameter="22" strokeWidth="3"></mat-progress-spinner>
+                <span>Cargando OFs liberadas...</span>
+            </div>
+            } @else if (ofsLiberadas().length === 0) {
+            <div class="ofs-empty">
+                <mat-icon>inbox</mat-icon>
+                <span>No se encontraron OFs liberadas para este artículo.</span>
+            </div>
+            } @else {
+            <div class="ofs-list">
+                @for (ofItem of ofsLiberadas(); track ofItem.NumOrdenFabricacion) {
+                <button type="button" class="of-item"
+                    [class.selected]="selectedOfNum() === ofItem.NumOrdenFabricacion"
+                    [class.added]="esOfExistente(ofItem.NumOrdenFabricacion)"
+                    [disabled]="esOfExistente(ofItem.NumOrdenFabricacion)"
+                    (click)="seleccionarOfLiberada(ofItem)">
+                    <div class="of-item-main">
+                        <span class="of-num">OF {{ ofItem.NumOrdenFabricacion }}</span>
+                        <span class="of-lote">Lote: {{ ofItem.Lote || 'Sin lote' }}</span>
+                    </div>
+                    @if (esOfExistente(ofItem.NumOrdenFabricacion)) {
+                    <span class="of-badge-added">Agregada</span>
+                    } @else {
+                    <mat-icon class="of-select-icon">{{ selectedOfNum() === ofItem.NumOrdenFabricacion ? 'check_circle' : 'chevron_right' }}</mat-icon>
+                    }
+                </button>
+                }
+            </div>
+            }
+        </div>
+
         <div class="search-row">
             <mat-form-field appearance="outline" class="flex-grow" (keyup.enter)="buscarOF()">
                 <mat-label>Buscar OF</mat-label>
-                <input #searchInput matInput [(ngModel)]="searchNumOf" (ngModelChange)="ofDetails.set(null)"
+                <input #searchInput matInput [(ngModel)]="searchNumOf" (ngModelChange)="ofDetails.set(null); selectedOfNum.set(null)"
                     (paste)="onPaste()" placeholder="Ej: 30026695" type="number" />
                 @if (isLoading()) {
                 <mat-progress-spinner matPrefix mode="indeterminate" diameter="24"
@@ -14,7 +69,7 @@
                 <mat-icon matPrefix>search</mat-icon>
                 }
                 @if (searchNumOf) {
-                <button mat-icon-button matSuffix (click)="searchNumOf = ''" type="button">
+                <button mat-icon-button matSuffix (click)="searchNumOf = ''; ofDetails.set(null); selectedOfNum.set(null)" type="button">
                     <mat-icon>clear</mat-icon>
                 </button>
                 }

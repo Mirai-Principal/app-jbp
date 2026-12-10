@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, Signal, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Component, inject, OnInit, signal, Signal, computed, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Header } from "../../../../../shared/header/header";
 import { MatCard, MatCardContent } from '@angular/material/card';
@@ -58,12 +58,14 @@ export class GenerarPesajeCampania {
   isSending = signal<boolean>(false);
   isSearchingArticulos = signal<boolean>(false);
   hasSearchedArticulos = signal<boolean>(false);
+  articuloSeleccionado = signal<ArticuloBusqueda | null>(null);
   articulosFiltrados!: Signal<ArticuloBusqueda[]>;
 
   form: FormGroup;
 
   // Table settings
   ordenesFabricacion = signal<any[]>([]);
+  ofsExistentes = computed(() => this.ordenesFabricacion().map(o => o.DocNum));
   tableColumns: TableColumn[] = [
     { columnDef: 'DocNum', header: 'Num. OF' },
     { columnDef: 'Lote', header: 'Lote' },
@@ -82,6 +84,7 @@ export class GenerarPesajeCampania {
   constructor() {
     this.form = this.fb.group({
       nombreCampania: [''],
+      descripcion: [''],
       fechaDesde: [''],
       fechaHasta: ['']
     });
@@ -137,14 +140,33 @@ export class GenerarPesajeCampania {
     return typeof value === 'string' ? value : value.Articulo;
   };
 
+  onArticuloSeleccionado(articulo: ArticuloBusqueda): void {
+    const anterior = this.articuloSeleccionado();
+    this.articuloSeleccionado.set(articulo);
+    this.hasSearchedArticulos.set(false);
+    setTimeout(() => {
+      this.form.get('nombreCampania')?.setValue('');
+    });
+
+    if (anterior && anterior.CodArticulo !== articulo.CodArticulo && this.ordenesFabricacion().length > 0) {
+      this.alertService.warning('Aviso', 'Se cambió el artículo semielaborado. Verifique las OFs agregadas en la lista.');
+    }
+  }
+
+  quitarArticuloSeleccionado(): void {
+    this.articuloSeleccionado.set(null);
+  }
+
   getNombreCampaniaTexto(): string {
-    const raw = this.form.value.nombreCampania;
-    if (!raw) return '';
-    return typeof raw === 'string' ? raw.trim() : (raw.Articulo || '').trim();
+    return (this.articuloSeleccionado()?.Articulo || '').trim();
   }
 
   limpiarNombreCampania(): void {
     this.form.get('nombreCampania')?.setValue('');
+  }
+
+  getCodArticuloSeleccionado(): string {
+    return (this.articuloSeleccionado()?.CodArticulo || '').trim();
   }
 
   abrirModal() {
@@ -174,6 +196,8 @@ export class GenerarPesajeCampania {
 
     let datos = {
       NombreCampania: this.getNombreCampaniaTexto(),
+      CodArticulo: this.getCodArticuloSeleccionado(),
+      Descripcion: (this.form.value.descripcion || '').trim(),
       FechaDesde: fd ? formatDate(fd, 'yyyy-MM-dd', 'en-US') : '',
       FechaHasta: fh ? formatDate(fh, 'yyyy-MM-dd', 'en-US') : '',
       OrdenesFabricacion: this.ordenesFabricacion()
@@ -186,6 +210,7 @@ export class GenerarPesajeCampania {
       next: (res) => {
         this.alertService.success('Éxito', res.message);
         this.form.reset();
+        this.articuloSeleccionado.set(null);
         this.ordenesFabricacion.set([]);
         console.log(res);
         this.isSending.set(false);

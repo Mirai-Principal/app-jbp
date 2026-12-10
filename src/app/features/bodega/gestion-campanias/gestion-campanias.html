@@ -52,7 +52,7 @@
 
             <div class="header-actions">
                 <mat-form-field appearance="outline" class="search-field">
-                    <mat-label>Buscar por nombre o Num. OF</mat-label>
+                    <mat-label>Buscar por nombre, cod. articulo o Num. OF</mat-label>
                     <input matInput [formControl]="searchControl" placeholder="Escribe al menos 3 caracteres..." />
                     @if (isSearching()) {
                     <mat-progress-spinner matPrefix mode="indeterminate" diameter="20"
@@ -93,6 +93,13 @@
                     title="Ver Detalles">
                     <mat-icon>visibility</mat-icon>
                 </button>
+                } @else if (column.columnDef === 'Estado') {
+                <span class="estado-badge" [class.finalizado]="esCampaniaFinalizada(element)"
+                    [class.activa]="!esCampaniaFinalizada(element)">
+                    {{ getEstadoCampania(element) }}
+                </span>
+                } @else if (column.columnDef === 'Nombre' || column.columnDef === 'Descripcion') {
+                <small>{{ column.cell ? column.cell(element) : element[column.columnDef] }}</small>
                 } @else {
                 {{ column.cell ? column.cell(element) : element[column.columnDef] }}
                 }
@@ -114,7 +121,7 @@
 </app-modal>
 
 <!-- Modal para Detalles Campaña -->
-<app-modal [isOpen]="isDetallesModalOpen()" [title]="'Detalles de la Campaña'" maxWidth="1000px"
+<app-modal [isOpen]="isDetallesModalOpen()" [title]="'Detalles de la Campaña'" maxWidth="1200px"
     (close)="closeDetallesModal()" (backdropClick)="closeDetallesModal()">
     @if (campaniaSeleccionada()) {
     <app-detalles-campania [campania]="campaniaSeleccionada()!" (campaniaEliminada)="onCampaniaEliminada()"
