@@ -72,4 +72,9 @@ export class PesajeCampaniaService {
     const url = `${this.getUrlEndpointService.backend_api}/bodega/articulosFind/${encodeURIComponent(search)}`;
     return this.http.get<ArticuloBusqueda[]>(url);
   }
+
+  actualizarIngresaPesajeCampania(id: number, ingresaPesaje: boolean): Observable<any> {
+    const url = `${this.getUrlEndpointService.backend_api}/of/campania/${id}/ingresa-pesaje`;
+    return this.http.put<any>(url, { IngresaPesaje: ingresaPesaje });
+  }
 }

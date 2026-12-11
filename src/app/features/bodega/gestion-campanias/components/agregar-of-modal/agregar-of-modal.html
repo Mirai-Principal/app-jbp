@@ -59,7 +59,7 @@
 
         <div class="search-row">
             <mat-form-field appearance="outline" class="flex-grow" (keyup.enter)="buscarOF()">
-                <mat-label>Buscar OF</mat-label>
+                <mat-label>Buscar o escanear OF</mat-label>
                 <input #searchInput matInput [(ngModel)]="searchNumOf" (ngModelChange)="ofDetails.set(null); selectedOfNum.set(null)"
                     (paste)="onPaste()" placeholder="Ej: 30026695" type="number" />
                 @if (isLoading()) {

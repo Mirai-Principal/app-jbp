@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Header } from '../../../shared/header/header';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { Table, TableColumn } from '../../../shared/table/table';
@@ -22,7 +22,10 @@ import { SweetAlertService } from '../../../shared/alert/services/sweet-alert.se
 import { MatDatepickerModule } from "@angular/material/datepicker";
 import { MatNativeDateModule } from '@angular/material/core';
 import { HelpModal } from "../../../shared/help-modal/help-modal";
-import { HotToastService } from '@ngxpert/hot-toast';
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatChipListboxChange, MatChipsModule } from '@angular/material/chips';
+
+type FiltroEstadoCampania = 'TODAS' | 'ACTIVA' | 'FINALIZADO';
 
 @Component({
   imports: [
@@ -44,7 +47,9 @@ import { HotToastService } from '@ngxpert/hot-toast';
     MatProgressSpinner,
     MatDatepickerModule,
     MatNativeDateModule,
-    HelpModal
+    HelpModal,
+    MatSlideToggleModule,
+    MatChipsModule
   ],
   providers: [DatePipe],
   templateUrl: './gestion-campanias.html',
@@ -56,7 +61,6 @@ export class GestionCampanias {
   private datePipe = inject(DatePipe);
   modalService = inject(ModalService)
   private alertService = inject(SweetAlertService);
-  private toast = inject(HotToastService);
 
   // signals
   campanias = signal<Campania[]>([]);
@@ -70,6 +74,22 @@ export class GestionCampanias {
   // Detalles signal
   isDetallesModalOpen = signal(false);
   campaniaSeleccionada = signal<Campania | null>(null);
+  updatingPesajeId = signal<number | null>(null);
+  campaniaEnPesaje = signal<Campania | null>(null);
+  filtroEstado = signal<FiltroEstadoCampania>('TODAS');
+  totalCampanias = computed(() => this.campanias().length);
+  totalActivas = computed(() => this.campanias().filter(c => !this.esCampaniaFinalizada(c)).length);
+  totalFinalizadas = computed(() => this.campanias().filter(c => this.esCampaniaFinalizada(c)).length);
+  campaniasFiltradas = computed(() => {
+    switch (this.filtroEstado()) {
+      case 'ACTIVA':
+        return this.campanias().filter(c => !this.esCampaniaFinalizada(c));
+      case 'FINALIZADO':
+        return this.campanias().filter(c => this.esCampaniaFinalizada(c));
+      default:
+        return this.campanias();
+    }
+  });
 
   columns: TableColumn[] = [
     { columnDef: 'CodArticulo', header: 'Cod. Artículo', cell: (element: Campania) => element.COD_ARTICULO || '—' },
@@ -78,9 +98,10 @@ export class GestionCampanias {
     { columnDef: 'FechaDesde', header: 'Fecha Desde', cell: (element: Campania) => this.formatearFecha(element.FECHA_DESDE) },
     { columnDef: 'FechaHasta', header: 'Fecha Hasta', cell: (element: Campania) => this.formatearFecha(element.FECHA_HASTA) },
     { columnDef: 'Estado', header: 'Estado', cell: (element: Campania) => this.getEstadoCampania(element) },
+    { columnDef: 'IngresaPesaje', header: 'En Pesaje', cell: (element: Campania) => element.INGRESA_PESAJE ? 'Sí' : 'No' },
     { columnDef: 'Id', header: 'Acciones', cell: (element: Campania) => `${element.ID}` },
   ];
-  displayedColumns: string[] = ['CodArticulo', 'Nombre', 'Descripcion', 'FechaDesde', 'FechaHasta', 'Estado', 'Id'];
+  displayedColumns: string[] = ['CodArticulo', 'Nombre', 'Descripcion', 'FechaDesde', 'FechaHasta', 'Estado', 'IngresaPesaje', 'Id'];
 
   constructor(private fb: FormBuilder) {
     this.dateRangeForm = this.fb.group({
@@ -99,6 +120,7 @@ export class GestionCampanias {
           .pipe(finalize(() => this.isSearchingDate.set(false)))
           .subscribe(res => {
             this.campanias.set(res);
+            this.sincronizarCampaniaEnPesaje(res || [], false);
           });
       } else if (!val.start && !val.end) {
         // Al limpiar las fechas, recarga todas las campañas directamente para evitar bloqueos
@@ -114,6 +136,7 @@ export class GestionCampanias {
           .subscribe(res => {
             if (res) {
               this.campanias.set(res);
+              this.sincronizarCampaniaEnPesaje(res, true);
             }
           });
       }
@@ -136,6 +159,7 @@ export class GestionCampanias {
         if (termino.length === 0) {
           // Cargar todas las campañas si no hay filtro
           return this.pesajeCampaniaService.listaCampanias().pipe(
+            tap(res => this.sincronizarCampaniaEnPesaje(res || [], true)),
             finalize(() => this.isLoading.set(false)),
             catchError(error => {
               if (error.error.message) {
@@ -158,6 +182,7 @@ export class GestionCampanias {
 
         // Buscar campañas por nombre u OF
         return this.pesajeCampaniaService.buscarCampania_OF(termino).pipe(
+          tap(res => this.sincronizarCampaniaEnPesaje(res || [], false)),
           finalize(() => this.isSearching.set(false)),
           catchError((error) => {
             this.alertService.error('Error', `❌ ${error.error.message}\n${error.error.error}`)
@@ -232,5 +257,150 @@ export class GestionCampanias {
   onCampaniaActualizada(campania: Campania) {
     this.campaniaSeleccionada.set(campania);
     this.campanias.update(list => list.map(c => c.ID === campania.ID ? campania : c));
+    this.recargarCampaniasManteniendoSeleccion(campania.ID);
+  }
+
+  private recargarCampaniasManteniendoSeleccion(idCampania: number) {
+    const val = this.dateRangeForm.value;
+    const termino = (this.searchControl.value || '').trim();
+
+    let peticion$;
+    let esListaCompleta = false;
+
+    if (val?.start && val?.end) {
+      const startStr = formatDate(val.start, 'yyyy-MM-dd', 'en-US');
+      const endStr = formatDate(val.end, 'yyyy-MM-dd', 'en-US');
+      peticion$ = this.pesajeCampaniaService.buscarCampaniaPorFechas(startStr, endStr);
+    } else if (termino.length >= 3) {
+      peticion$ = this.pesajeCampaniaService.buscarCampania_OF(termino);
+    } else {
+      esListaCompleta = true;
+      peticion$ = this.pesajeCampaniaService.listaCampanias();
+    }
+
+    peticion$.pipe(catchError(() => of(null))).subscribe(res => {
+      if (!res) return;
+      this.campanias.set(res);
+      this.sincronizarCampaniaEnPesaje(res, esListaCompleta);
+
+      if (this.campaniaSeleccionada()?.ID === idCampania) {
+        const fresca = res.find(c => c.ID === idCampania);
+        if (fresca) {
+          this.campaniaSeleccionada.set(fresca);
+        } else if (!esListaCompleta) {
+          this.pesajeCampaniaService.listaCampanias().pipe(catchError(() => of(null))).subscribe(todas => {
+            if (!todas) return;
+            this.sincronizarCampaniaEnPesaje(todas, true);
+            const frescaGlobal = todas.find(c => c.ID === idCampania);
+            if (frescaGlobal && this.campaniaSeleccionada()?.ID === idCampania) {
+              this.campaniaSeleccionada.set(frescaGlobal);
+            }
+          });
+        }
+      }
+    });
+  }
+
+  onFiltroEstadoChange(event: MatChipListboxChange) {
+    const valor = (event.value as FiltroEstadoCampania | undefined) || 'TODAS';
+    this.filtroEstado.set(valor);
+    if (!event.value) {
+      event.source.value = 'TODAS';
+    }
+  }
+
+  private sincronizarCampaniaEnPesaje(lista: Campania[], esListaCompleta: boolean) {
+    const activa = lista.find(c => Boolean(c.INGRESA_PESAJE)) ?? null;
+    if (esListaCompleta) {
+      this.campaniaEnPesaje.set(activa);
+      return;
+    }
+
+    if (activa) {
+      this.campaniaEnPesaje.set(activa);
+    } else if (this.campaniaEnPesaje() && lista.some(c => c.ID === this.campaniaEnPesaje()!.ID)) {
+      this.campaniaEnPesaje.set(null);
+    }
+  }
+
+  onToggleIngresaPesaje(campania: Campania, event: MatSlideToggleChange) {
+    const estadoAnterior = Boolean(campania.INGRESA_PESAJE);
+    const nuevoEstado = event.checked;
+
+    if (this.esCampaniaFinalizada(campania) || this.updatingPesajeId() !== null) {
+      event.source.checked = estadoAnterior;
+      return;
+    }
+
+    if (!nuevoEstado) {
+      this.ejecutarCambioIngresaPesaje(campania, false, event);
+      return;
+    }
+
+    const otraActiva =
+      this.campanias().find(c => c.ID !== campania.ID && Boolean(c.INGRESA_PESAJE)) ??
+      (this.campaniaEnPesaje() && this.campaniaEnPesaje()!.ID !== campania.ID
+        ? this.campaniaEnPesaje()
+        : null);
+
+    if (otraActiva) {
+      event.source.checked = estadoAnterior;
+      this.alertService.confirm({
+        title: 'Cambiar campaña en pesaje',
+        message: `Solo una campaña puede estar activa en el proceso de pesaje. Quieres ctivar "${campania.NOMBRE}"?`,
+        type: 'warning',
+        confirmButtonText: 'Sí, activar',
+        cancelButtonText: 'Cancelar'
+      }).subscribe(isConfirmed => {
+        if (isConfirmed) {
+          this.ejecutarCambioIngresaPesaje(campania, true, event);
+        }
+      });
+      return;
+    }
+
+    this.ejecutarCambioIngresaPesaje(campania, true, event);
+  }
+
+  private ejecutarCambioIngresaPesaje(
+    campania: Campania,
+    ingresaPesaje: boolean,
+    event: MatSlideToggleChange
+  ) {
+    this.updatingPesajeId.set(campania.ID);
+
+    this.pesajeCampaniaService.actualizarIngresaPesajeCampania(campania.ID, ingresaPesaje).pipe(
+      finalize(() => this.updatingPesajeId.set(null))
+    ).subscribe({
+      next: (res) => {
+        if (ingresaPesaje) {
+          this.campanias.update(list => list.map(c => ({ ...c, INGRESA_PESAJE: c.ID === campania.ID })));
+          this.campaniaEnPesaje.set({ ...campania, INGRESA_PESAJE: true });
+        } else {
+          this.campanias.update(list =>
+            list.map(c => c.ID === campania.ID ? { ...c, INGRESA_PESAJE: false } : c)
+          );
+          if (this.campaniaEnPesaje()?.ID === campania.ID)
+            this.campaniaEnPesaje.set(null);
+        }
+
+        if (this.campaniaSeleccionada()?.ID === campania.ID)
+          this.campaniaSeleccionada.update(sel => sel ? { ...sel, INGRESA_PESAJE: ingresaPesaje } : sel);
+
+        this.alertService.success(
+          'Actualizado',
+          res?.message ||
+          (ingresaPesaje
+            ? `Campaña "${campania.NOMBRE}" activada para pesaje`
+            : `Campaña "${campania.NOMBRE}" desactivada del pesaje`)
+        );
+      },
+      error: (err) => {
+        event.source.checked = Boolean(campania.INGRESA_PESAJE);
+        const msg = err?.error?.message || 'No se pudo actualizar el estado de pesaje';
+        const detalle = err?.error?.error ? `\n${err.error.error}` : '';
+        this.alertService.error('Error', `❌ ${msg}${detalle}`);
+      }
+    });
   }
 }

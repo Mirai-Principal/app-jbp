@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, OnInit, signal, computed } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, OnInit, OnChanges, SimpleChanges, signal, computed } from '@angular/core';
 import { CommonModule, DatePipe, formatDate } from '@angular/common';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -38,7 +38,7 @@ import { AgregarOfModal } from '../agregar-of-modal/agregar-of-modal';
   templateUrl: './detalles-campania.html',
   styleUrl: './detalles-campania.scss',
 })
-export class DetallesCampania implements OnInit {
+export class DetallesCampania implements OnInit, OnChanges {
   @Input() campania!: Campania;
   @Output() campaniaEliminada = new EventEmitter<void>();
   @Output() campaniaActualizada = new EventEmitter<Campania>();
@@ -98,6 +98,19 @@ export class DetallesCampania implements OnInit {
     }
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['campania'] && !changes['campania'].firstChange && this.campania) {
+      const tieneEstadoBD = Boolean((this.campania.ESTADO || '').trim());
+      const finalizada = tieneEstadoBD
+        ? this.esEstadoCampaniaFinalizado(this.campania.ESTADO)
+        : Boolean(this.campania.FINALIZADA);
+      this.isFinalizada.set(finalizada);
+      if (finalizada) {
+        this.isModalAgregarOpen.set(false);
+      }
+    }
+  }
+
   cargarDetalles(id: number) {
     this.pesajeCampaniaService.obtenerCampania(id).subscribe({
       next: (res) => {
@@ -131,7 +144,6 @@ export class DetallesCampania implements OnInit {
     this.campania.FINALIZADA = finalizada;
     if (finalizada) {
       this.campania.ESTADO = 'FINALIZADO';
-      this.isEditing.set(false);
       this.isModalAgregarOpen.set(false);
     }
     this.isFinalizada.set(finalizada);
@@ -282,7 +294,6 @@ export class DetallesCampania implements OnInit {
 
   toggleEdit() {
     if (!this.isEditing()) {
-      if (this.isFinalizada()) return;
       // Convertir '2026-07-11T00:00:00' a '2026/07/11' asegura que el Datepicker lo lea en horario local exacto
       const safeLocalDate = (dateStr: string) => {
         if (!dateStr) return '';
@@ -301,7 +312,6 @@ export class DetallesCampania implements OnInit {
   }
 
   guardarEdicion() {
-    if (this.isFinalizada()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -322,15 +332,31 @@ export class DetallesCampania implements OnInit {
       next: (res) => {
         this.alertService.success('Actualizado', res.message);
 
-        const updatedCampania = {
+        const estadoRespuesta =
+          res?.ESTADO ??
+          res?.estado ??
+          res?.data?.ESTADO ??
+          res?.data?.estado ??
+          res?.campania?.ESTADO ??
+          res?.campania?.estado;
+        const nuevoEstado = estadoRespuesta ?? this.campania.ESTADO ?? (this.isFinalizada() ? 'FINALIZADO' : 'ACTIVA');
+        const finalizada = this.esEstadoCampaniaFinalizado(nuevoEstado);
+
+        const updatedCampania: Campania = {
           ...this.campania,
           NOMBRE: datos.NombreCampania,
           DESCRIPCION: datos.Descripcion,
-          ESTADO: this.campania.ESTADO || 'ACTIVA',
+          ESTADO: nuevoEstado,
+          FINALIZADA: finalizada,
           FECHA_DESDE: datos.FechaDesde ? datos.FechaDesde + 'T00:00:00' : '',
           FECHA_HASTA: datos.FechaHasta ? datos.FechaHasta + 'T00:00:00' : ''
         };
 
+        this.campania = updatedCampania;
+        this.isFinalizada.set(finalizada);
+        if (finalizada) {
+          this.isModalAgregarOpen.set(false);
+        }
         this.isEditing.set(false);
         this.isUpdating.set(false);
 

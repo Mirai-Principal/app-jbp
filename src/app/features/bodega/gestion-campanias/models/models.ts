@@ -10,6 +10,7 @@ export interface Campania {
     FECHA_HASTA: string;
     ESTADO?: EstadoCampania | string;
     FINALIZADA?: boolean;
+    INGRESA_PESAJE?: boolean;
 }
 
 export interface CampaniaDetalles {

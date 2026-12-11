@@ -32,6 +32,8 @@
                             <li><strong>Filtro de fechas:</strong> Selecciona un rango en el calendario para ver
                                 únicamente las campañas programadas para esos días. Doble click sobre una fecha para
                                 seleccionar un dia en especifico. </li>
+                            <li><strong>Filtro por estado:</strong> Usa los chips <em>Todas</em>, <em>Activas</em> o
+                                <em>Finalizadas</em> para filtrar las campañas según su estado.</li>
                         </ul>
 
                         <h4>Visualizar Detalles</h4>
@@ -45,6 +47,9 @@
                             <li><strong>Detalles de Materiales (OF):</strong> Si deseas ver qué artículos, cantidades y
                                 lotes componen una Orden de Fabricación específica, haz <strong>doble clic</strong>
                                 sobre la fila de la OF en cualquier tabla donde aparezca.</li>
+                            <li><strong>En Pesaje:</strong> Activa el interruptor de la columna <em>En Pesaje</em> para
+                                indicar qué campaña ingresa al proceso de pesaje. Solo puede haber una campaña activa a
+                                la vez (las campañas finalizadas no se pueden modificar).</li>
                         </ul>
                     </app-help-modal>
                 </div>
@@ -87,6 +92,22 @@
                 </mat-form-field>
             </div>
 
+            <div class="estado-filter-bar">
+                <span class="filter-label">Filtrar por estado:</span>
+                <mat-chip-listbox aria-label="Filtrar campañas por estado" [value]="filtroEstado()"
+                    (change)="onFiltroEstadoChange($event)">
+                    <mat-chip-option value="TODAS" class="chip-todas">
+                        Todas ({{ totalCampanias() }})
+                    </mat-chip-option>
+                    <mat-chip-option value="ACTIVA" class="chip-activa">
+                        Activas ({{ totalActivas() }})
+                    </mat-chip-option>
+                    <mat-chip-option value="FINALIZADO" class="chip-finalizado">
+                        Finalizadas ({{ totalFinalizadas() }})
+                    </mat-chip-option>
+                </mat-chip-listbox>
+            </div>
+
             <ng-template #customCell let-column="column" let-element="element">
                 @if (column.columnDef === 'Id') {
                 <button mat-icon-button class="btn-icon-primary" (click)="accionesDetalles(element)"
@@ -98,6 +119,19 @@
                     [class.activa]="!esCampaniaFinalizada(element)">
                     {{ getEstadoCampania(element) }}
                 </span>
+                } @else if (column.columnDef === 'IngresaPesaje') {
+                <div class="pesaje-toggle-cell">
+                    <mat-slide-toggle
+                        color="primary"
+                        [checked]="!!element.INGRESA_PESAJE"
+                        [disabled]="esCampaniaFinalizada(element) || updatingPesajeId() !== null"
+                        (change)="onToggleIngresaPesaje(element, $event)"
+                        [title]="esCampaniaFinalizada(element) ? 'Campaña finalizada' : (element.INGRESA_PESAJE ? 'Desactivar del proceso de pesaje' : 'Activar para proceso de pesaje')">
+                    </mat-slide-toggle>
+                    @if (updatingPesajeId() === element.ID) {
+                    <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+                    }
+                </div>
                 } @else if (column.columnDef === 'Nombre' || column.columnDef === 'Descripcion') {
                 <small>{{ column.cell ? column.cell(element) : element[column.columnDef] }}</small>
                 } @else {
@@ -106,7 +140,7 @@
             </ng-template>
 
             <div class="table-container">
-                <app-table [data]="campanias()" [columns]="columns" [displayedColumns]="displayedColumns"
+                <app-table [data]="campaniasFiltradas()" [columns]="columns" [displayedColumns]="displayedColumns"
                     [showPaginator]="true" [cellTemplate]="customCell">
                 </app-table>
             </div>

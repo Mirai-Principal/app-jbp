@@ -72,6 +72,4 @@ export class ConsultaLote {
         return '';
     }
   });
-
-
 }

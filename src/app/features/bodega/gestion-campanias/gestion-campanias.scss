@@ -106,12 +106,26 @@ mat-card {
 
 .table-container {
     ::ng-deep {
+        .mat-column-IngresaPesaje {
+            width: 110px;
+            max-width: 110px;
+            text-align: center;
+            padding: 0 8px !important;
+        }
+
         .mat-column-Id {
             width: 100px;
             max-width: 100px;
             padding: 0 8px !important;
         }
     }
+}
+
+.pesaje-toggle-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 mat-progress-spinner {
@@ -140,5 +154,35 @@ mat-progress-spinner {
         background-color: #e8f5e9;
         color: #2e7d32;
         border: 1px solid #c8e6c9;
+    }
+}
+
+.estado-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px 12px;
+    background-color: $gray-100;
+    border-top: 1px solid $gray-200;
+
+    .filter-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: $gray-700;
+    }
+
+    ::ng-deep {
+        .chip-activa.mat-mdc-chip-selected {
+            --mdc-chip-elevated-selected-container-color: #{$primary-alpha-10};
+            --mdc-chip-selected-label-text-color: #{$primary};
+            --mdc-chip-selected-checkmark-color: #{$primary};
+        }
+
+        .chip-finalizado.mat-mdc-chip-selected {
+            --mdc-chip-elevated-selected-container-color: #e8f5e9;
+            --mdc-chip-selected-label-text-color: #2e7d32;
+            --mdc-chip-selected-checkmark-color: #2e7d32;
+        }
     }
 }
