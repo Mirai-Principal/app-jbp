@@ -79,8 +79,9 @@
                         {{ getEstadoCampania() }}
                     </span>
                 </div>
-                <div class="info-item" style="justify-content: center; align-items: center;">
-                    <button mat-button color="primary" (click)="toggleEdit()" title="Editar Info">
+                <div class="info-item" style="justify-content: center; align-items: center;"
+                    [title]="todasOfsPesadas() ? 'Todas las OFs están pesadas: no se puede modificar la campaña' : 'Editar Info'">
+                    <button mat-button color="primary" (click)="toggleEdit()" [disabled]="todasOfsPesadas()">
                         <mat-icon>edit</mat-icon>
                         Editar Info
                     </button>
@@ -104,8 +105,8 @@
                 @if (column.columnDef === 'Acciones') {
                 <div style="display: flex; gap: 0.5rem; justify-content: center;">
                     <button mat-icon-button color="warn" (click)="eliminarOf(element.NRO_OF)" aria-label="Eliminar OF"
-                        [disabled]="isFinalizada() || esOfFinalizada(element)"
-                        [title]="isFinalizada() ? 'Campaña finalizada: no se puede eliminar' : (esOfFinalizada(element) ? 'Pesaje finalizado: no se puede eliminar esta OF' : 'Eliminar OF')">
+                        [disabled]="isFinalizada() || esOfConPesaje(element)"
+                        [title]="isFinalizada() ? 'Campaña finalizada: no se puede eliminar' : (esOfConPesaje(element) ? 'OF fraccionada o con pesaje finalizado: no se puede eliminar' : 'Eliminar OF')">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
@@ -133,9 +134,10 @@
                 <p>No hay órdenes de fabricación registradas para esta campaña.</p>
             </div>
             }
-            <div style="margin-top: 1rem;">
+            <div style="margin-top: 1rem;"
+                [title]="tieneOfFraccionadaOFinalizada() ? 'No se puede eliminar: la campaña tiene OFs fraccionadas o con pesaje finalizado' : (isFinalizada() ? 'Campaña finalizada: no se puede eliminar' : 'Eliminar Campaña')">
                 <app-button-loader [text]="'Eliminar Campaña'" [icon]="'delete'" [color]="'warn'"
-                    [waitingText]="'Eliminando...'" [isLoading]="isDeleting()" [disabled]="isFinalizada()"
+                    [waitingText]="'Eliminando...'" [isLoading]="isDeleting()" [disabled]="noPuedeEliminarCampania()"
                     (buttonClick)="eliminarCampania()">
                 </app-button-loader>
             </div>

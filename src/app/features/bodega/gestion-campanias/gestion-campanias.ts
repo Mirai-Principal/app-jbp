@@ -197,15 +197,11 @@ export class GestionCampanias {
   }
 
   esCampaniaFinalizada(campania: Campania): boolean {
-    const estado = (campania?.ESTADO || '').trim().toUpperCase();
-    if (estado) return estado === 'FINALIZADO';
-    return Boolean(campania?.FINALIZADA);
+    return (campania?.ESTADO || '').trim().toUpperCase() === 'FINALIZADO';
   }
 
   getEstadoCampania(campania: Campania): string {
-    const estado = (campania?.ESTADO || '').trim().toUpperCase();
-    if (estado) return estado;
-    return campania?.FINALIZADA ? 'FINALIZADO' : 'ACTIVA';
+    return (campania?.ESTADO || '').trim().toUpperCase() || 'ACTIVA';
   }
 
   formatearFecha(fecha?: string | null): string {

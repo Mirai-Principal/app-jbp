@@ -19,37 +19,49 @@
                         <h4>¿Cómo crear una Nueva Campaña?</h4>
                         <ol>
                             <li>Haz clic en el botón central <strong>"Nueva Campaña"</strong>.</li>
-                            <li>En la ventana, ingresa un nombre para la campaña y define un rango de fechas.</li>
-                            <li>Usa el botón "Agregar OF" para buscar y anexar órdenes de fabricación a esta campaña. El
-                                sistema validará que no agregues la misma OF dos veces.</li>
-                            <li>Haz clic en "Guardar Campaña" para registrarla.</li>
+                            <li>Busca y selecciona un <strong>artículo semielaborado</strong> (escribiendo al menos 3
+                                caracteres), define el rango de fechas de inicio y fin, y opcionalmente agrega una
+                                <strong>descripción</strong>.</li>
+                            <li>Usa el botón <strong>"Agregar OF"</strong> para seleccionar directamente entre las
+                                <strong>OFs liberadas</strong> del artículo seleccionado, o buscar/escanear por número de
+                                OF. El sistema validará que no agregues la misma OF dos veces.</li>
+                            <li>Haz clic en <strong>"Guardar Campaña"</strong> para registrarla.</li>
                         </ol>
 
                         <h4>Búsqueda y Filtros</h4>
                         <ul>
-                            <li><strong>Buscador de texto:</strong> Permite encontrar campañas escribiendo el nombre de
-                                la campaña o directamente un <strong>Número de OF</strong>.</li>
+                            <li><strong>Buscador de texto:</strong> Permite encontrar campañas escribiendo al menos
+                                <strong>3 caracteres</strong> del nombre del artículo semielaborado, <strong>código de
+                                    artículo</strong> o <strong>Número de OF</strong>.</li>
                             <li><strong>Filtro de fechas:</strong> Selecciona un rango en el calendario para ver
-                                únicamente las campañas programadas para esos días. Doble click sobre una fecha para
-                                seleccionar un dia en especifico. </li>
+                                únicamente las campañas programadas para esos días. Haz doble clic sobre una fecha para
+                                seleccionar un día en específico. <em>(Los filtros de texto y fechas se limpian
+                                    mutuamente.)</em></li>
                             <li><strong>Filtro por estado:</strong> Usa los chips <em>Todas</em>, <em>Activas</em> o
                                 <em>Finalizadas</em> para filtrar las campañas según su estado.</li>
                         </ul>
 
-                        <h4>Visualizar Detalles</h4>
+                        <h4>Gestión, Detalles y Proceso de Pesaje</h4>
                         <ul>
                             <li><strong>Detalles de la Campaña:</strong> En la tabla principal, haz clic en el icono del
                                 ojo (<mat-icon
                                     style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">visibility</mat-icon>)
-                                para ver la información de la campaña y sus Órdenes de Fabricación asociadas. En este
-                                formulario podrás editar la información de la campaña, agregar o eliminar órdenes de
-                                fabricación asociadas o eliminar la campaña.</li>
-                            <li><strong>Detalles de Materiales (OF):</strong> Si deseas ver qué artículos, cantidades y
-                                lotes componen una Orden de Fabricación específica, haz <strong>doble clic</strong>
-                                sobre la fila de la OF en cualquier tabla donde aparezca.</li>
-                            <li><strong>En Pesaje:</strong> Activa el interruptor de la columna <em>En Pesaje</em> para
-                                indicar qué campaña ingresa al proceso de pesaje. Solo puede haber una campaña activa a
-                                la vez (las campañas finalizadas no se pueden modificar).</li>
+                                para ver la información de la campaña y sus Órdenes de Fabricación asociadas. Allí podrás
+                                editar la <strong>descripción y el rango de fechas</strong> (el artículo no se modifica),
+                                agregar o eliminar OFs asociadas, o eliminar la campaña.</li>
+                            <li><strong>Campañas y OFs finalizadas:</strong> Si la campaña tiene alguna OF
+                                <strong>fraccionada o con pesaje finalizado y fecha de cierre</strong>,
+                                <strong>no</strong> se puede eliminar la campaña (ni esa OF). Si <strong>todas</strong>
+                                las OFs de la campaña ya están pesadas, <strong>no</strong> se podrá modificar ningún
+                                dato de la campaña, incluidas sus fechas. Si la campaña finalizó por fecha pero aún no
+                                se han pesado todas sus OFs, podrás editar sus fechas y descripción (modificar las fechas
+                                puede actualizar su estado desde el servidor), pero no agregar ni eliminar OFs ni eliminar
+                                la campaña.</li>
+                            <li><strong>En Pesaje:</strong> Usa el interruptor de la columna <em>En Pesaje</em> para
+                                indicar qué campaña ingresa al proceso de pesaje. Solo puede haber <strong>una campaña
+                                    activa a la vez</strong>: si intentas activar otra, el sistema solicitará confirmación y
+                                desactivará automáticamente la anterior; para desactivar no requiere confirmación. Este
+                                interruptor está deshabilitado en campañas finalizadas.</li>
                         </ul>
                     </app-help-modal>
                 </div>
