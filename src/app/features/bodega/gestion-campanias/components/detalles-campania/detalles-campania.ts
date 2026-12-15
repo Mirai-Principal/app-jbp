@@ -59,7 +59,7 @@ export class DetallesCampania implements OnInit, OnChanges {
     this.detalles().length > 0 && this.detalles().every(item => this.esOfFinalizada(item))
   );
   noPuedeEliminarCampania = computed(() =>
-    this.isFinalizada() || this.tieneOfFraccionadaOFinalizada()
+    this.isFinalizada() || this.isEnPesaje() || this.tieneOfFraccionadaOFinalizada()
   );
   isLoading = signal(true);
   isDeleting = signal(false);
@@ -67,6 +67,7 @@ export class DetallesCampania implements OnInit, OnChanges {
   isUpdating = signal(false);
   isModalAgregarOpen = signal(false);
   isFinalizada = signal(false);
+  isEnPesaje = signal(false);
   form: FormGroup;
 
   columns: TableColumn[] = [
@@ -96,6 +97,7 @@ export class DetallesCampania implements OnInit, OnChanges {
     this.isFinalizada.set(
       this.esEstadoCampaniaFinalizado(this.campania?.ESTADO)
     );
+    this.isEnPesaje.set(Boolean(this.campania?.INGRESA_PESAJE));
     const codArt = this.campania?.COD_ARTICULO || (this.campania as any)?.CodArticulo || '';
     if (codArt) {
       this.codArticuloCampania.set(String(codArt).trim());
@@ -111,6 +113,7 @@ export class DetallesCampania implements OnInit, OnChanges {
     if (changes['campania'] && !changes['campania'].firstChange && this.campania) {
       const finalizada = this.esEstadoCampaniaFinalizado(this.campania.ESTADO);
       this.isFinalizada.set(finalizada);
+      this.isEnPesaje.set(Boolean(this.campania.INGRESA_PESAJE));
       if (finalizada) {
         this.isModalAgregarOpen.set(false);
       }
@@ -143,6 +146,32 @@ export class DetallesCampania implements OnInit, OnChanges {
 
   getEstadoCampania(): string {
     return (this.campania?.ESTADO || '').trim().toUpperCase() || 'ACTIVA';
+  }
+
+  getEliminarCampaniaTitle(): string {
+    if (this.isEnPesaje()) {
+      return 'Campaña en proceso de pesaje: desactívala primero para poder eliminarla';
+    }
+    if (this.tieneOfFraccionadaOFinalizada()) {
+      return 'No se puede eliminar: la campaña tiene OFs fraccionadas o con pesaje finalizado';
+    }
+    if (this.isFinalizada()) {
+      return 'Campaña finalizada: no se puede eliminar';
+    }
+    return 'Eliminar Campaña';
+  }
+
+  getEliminarOfTitle(ofItem: any): string {
+    if (this.isEnPesaje()) {
+      return 'Campaña en proceso de pesaje: desactívala primero para eliminar OFs';
+    }
+    if (this.isFinalizada()) {
+      return 'Campaña finalizada: no se puede eliminar';
+    }
+    if (this.esOfConPesaje(ofItem)) {
+      return 'OF fraccionada o con pesaje finalizado: no se puede eliminar';
+    }
+    return 'Eliminar OF';
   }
 
   esOfFinalizada(ofItem: any): boolean {
@@ -183,7 +212,7 @@ export class DetallesCampania implements OnInit, OnChanges {
   }
 
   eliminarOf(nroOf: string) {
-    if (this.isFinalizada()) return;
+    if (this.isFinalizada() || this.isEnPesaje()) return;
     const ofActual = this.detalles().find(d => d.NRO_OF == nroOf);
     if (ofActual && this.esOfConPesaje(ofActual)) return;
     this.alertService.confirm({

@@ -105,8 +105,8 @@
                 @if (column.columnDef === 'Acciones') {
                 <div style="display: flex; gap: 0.5rem; justify-content: center;">
                     <button mat-icon-button color="warn" (click)="eliminarOf(element.NRO_OF)" aria-label="Eliminar OF"
-                        [disabled]="isFinalizada() || esOfConPesaje(element)"
-                        [title]="isFinalizada() ? 'Campaña finalizada: no se puede eliminar' : (esOfConPesaje(element) ? 'OF fraccionada o con pesaje finalizado: no se puede eliminar' : 'Eliminar OF')">
+                        [disabled]="isFinalizada() || isEnPesaje() || esOfConPesaje(element)"
+                        [title]="getEliminarOfTitle(element)">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
@@ -134,8 +134,7 @@
                 <p>No hay órdenes de fabricación registradas para esta campaña.</p>
             </div>
             }
-            <div style="margin-top: 1rem;"
-                [title]="tieneOfFraccionadaOFinalizada() ? 'No se puede eliminar: la campaña tiene OFs fraccionadas o con pesaje finalizado' : (isFinalizada() ? 'Campaña finalizada: no se puede eliminar' : 'Eliminar Campaña')">
+            <div style="margin-top: 1rem;" [title]="getEliminarCampaniaTitle()">
                 <app-button-loader [text]="'Eliminar Campaña'" [icon]="'delete'" [color]="'warn'"
                     [waitingText]="'Eliminando...'" [isLoading]="isDeleting()" [disabled]="noPuedeEliminarCampania()"
                     (buttonClick)="eliminarCampania()">
