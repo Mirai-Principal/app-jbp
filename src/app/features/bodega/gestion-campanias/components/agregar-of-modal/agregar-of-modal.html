@@ -68,11 +68,19 @@
                 }@else {
                 <mat-icon matPrefix>search</mat-icon>
                 }
-                @if (searchNumOf) {
-                <button mat-icon-button matSuffix (click)="searchNumOf = ''; ofDetails.set(null); selectedOfNum.set(null)" type="button">
-                    <mat-icon>clear</mat-icon>
-                </button>
-                }
+                <div matSuffix class="search-suffix-actions">
+                    @if (searchNumOf) {
+                    <button mat-icon-button (click)="searchNumOf = ''; ofDetails.set(null); selectedOfNum.set(null)"
+                        type="button" title="Limpiar" aria-label="Limpiar búsqueda de OF">
+                        <mat-icon>clear</mat-icon>
+                    </button>
+                    }
+                    <button mat-icon-button type="button" class="btn-scan" (click)="abrirEscanerOf()"
+                        [disabled]="isLoading()" title="Escanear código QR o de barras de OF"
+                        aria-label="Escanear código QR o de barras de OF">
+                        <mat-icon>qr_code_scanner</mat-icon>
+                    </button>
+                </div>
             </mat-form-field>
             <button mat-raised-button color="primary" class="buscar-btn" (click)="buscarOF()"
                 [disabled]="isLoading()">Buscar</button>
@@ -112,3 +120,9 @@
         </div>
     </div>
 </app-modal>
+
+<!-- Escáner QR / Códigos de Barras para OF -->
+<app-barcode-scanner [isOpen]="isScannerOpen()" title="Escanear Orden de Fabricación"
+    subtitle="Escanea el código QR o de barras de la OF" (scanned)="onOfEscaneada($event)"
+    (closed)="cerrarEscanerOf()">
+</app-barcode-scanner>

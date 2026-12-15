@@ -16,15 +16,23 @@
                             [placeholder]="articuloSeleccionado() ? 'Escriba para buscar otro artículo...' : 'Buscar artículo (mín. 3 caracteres)...'"
                             autocomplete="off" />
                         <mat-icon matPrefix>campaign</mat-icon>
-                        @if (isSearchingArticulos()) {
-                        <mat-progress-spinner matSuffix mode="indeterminate" diameter="20" strokeWidth="3"
-                            class="search-spinner"></mat-progress-spinner>
-                        } @else if (form.get('nombreCampania')?.value) {
-                        <button mat-icon-button matSuffix type="button" (click)="limpiarNombreCampania()"
-                            aria-label="Limpiar búsqueda">
-                            <mat-icon>clear</mat-icon>
-                        </button>
-                        }
+                        <div matSuffix class="search-suffix-actions">
+                            @if (isSearchingArticulos()) {
+                            <mat-progress-spinner mode="indeterminate" diameter="20" strokeWidth="3"
+                                class="search-spinner"></mat-progress-spinner>
+                            } @else if (form.get('nombreCampania')?.value) {
+                            <button mat-icon-button type="button" (click)="limpiarNombreCampania()"
+                                aria-label="Limpiar búsqueda" title="Limpiar búsqueda">
+                                <mat-icon>clear</mat-icon>
+                            </button>
+                            }
+                            <button mat-icon-button type="button" class="btn-scan"
+                                (click)="abrirEscanerArticulo(); $event.stopPropagation()"
+                                title="Escanear código QR o de barras del artículo"
+                                aria-label="Escanear código QR o de barras del artículo">
+                                <mat-icon>qr_code_scanner</mat-icon>
+                            </button>
+                        </div>
                         <mat-autocomplete #autoArticulo="matAutocomplete" [displayWith]="displayArticulo"
                             (optionSelected)="onArticuloSeleccionado($event.option.value)">
                             @for (articulo of articulosFiltrados(); track articulo.CodArticulo + '-' + $index) {
@@ -141,3 +149,9 @@
 <app-agregar-of-modal [isOpen]="modalService.isOpen()" [codArticulo]="getCodArticuloSeleccionado()"
     [ofsExistentes]="ofsExistentes()" (closeModal)="modalService.closeModal()" (ofAgregada)="agregarOF($event)">
 </app-agregar-of-modal>
+
+<!-- Escáner QR / Códigos de Barras para Artículo Semielaborado -->
+<app-barcode-scanner [isOpen]="isScannerArticuloOpen()" title="Escanear artículo semielaborado"
+    subtitle="Escanea el código QR o de barras del artículo" (scanned)="onArticuloEscaneado($event)"
+    (closed)="cerrarEscanerArticulo()">
+</app-barcode-scanner>

@@ -5,7 +5,7 @@ import { MatCard, MatCardContent } from '@angular/material/card';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { Table, TableColumn } from '../../../../../shared/table/table';
 import { Modal } from '../../../../../shared/modal/modal';
 import { CommonModule, formatDate } from '@angular/common';
@@ -18,6 +18,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { ButtonLoader } from "../../../../../shared/button-loader/button-loader";
 import { PesajeCampaniaService } from '../../services/pesaje-campania.service';
 import { AgregarOfModal } from '../agregar-of-modal/agregar-of-modal';
+import { BarcodeScanner } from '../../../../../shared/barcode-scanner/barcode-scanner';
 import { ArticuloBusqueda } from '../../models/models';
 import { of, timer } from 'rxjs';
 import { catchError, distinctUntilChanged, finalize, switchMap, tap } from 'rxjs/operators';
@@ -39,7 +40,8 @@ import { catchError, distinctUntilChanged, finalize, switchMap, tap } from 'rxjs
     MatDatepickerModule,
     MatNativeDateModule,
     ButtonLoader,
-    AgregarOfModal
+    AgregarOfModal,
+    BarcodeScanner
   ],
   templateUrl: './generar-pesaje-campania.html',
   styleUrl: './generar-pesaje-campania.scss',
@@ -58,8 +60,11 @@ export class GenerarPesajeCampania {
   isSending = signal<boolean>(false);
   isSearchingArticulos = signal<boolean>(false);
   hasSearchedArticulos = signal<boolean>(false);
+  isScannerArticuloOpen = signal<boolean>(false);
   articuloSeleccionado = signal<ArticuloBusqueda | null>(null);
   articulosFiltrados!: Signal<ArticuloBusqueda[]>;
+
+  @ViewChild(MatAutocompleteTrigger) autoTrigger?: MatAutocompleteTrigger;
 
   form: FormGroup;
 
@@ -167,6 +172,75 @@ export class GenerarPesajeCampania {
 
   getCodArticuloSeleccionado(): string {
     return (this.articuloSeleccionado()?.CodArticulo || '').trim();
+  }
+
+  abrirEscanerArticulo(): void {
+    this.isScannerArticuloOpen.set(true);
+  }
+
+  cerrarEscanerArticulo(): void {
+    this.isScannerArticuloOpen.set(false);
+  }
+
+  onArticuloEscaneado(valor: string): void {
+    this.cerrarEscanerArticulo();
+    const codigo = this.extraerCodigoArticulo(valor);
+    if (!codigo) return;
+
+    this.isSearchingArticulos.set(true);
+    this.hasSearchedArticulos.set(false);
+
+    this.generarPesajeCampaniaService
+      .articulosFind(codigo)
+      .pipe(finalize(() => this.isSearchingArticulos.set(false)))
+      .subscribe({
+        next: (articulos) => {
+          const lista = articulos || [];
+          const matchExacto = lista.find(
+            a => a.CodArticulo?.trim().toLowerCase() === codigo.toLowerCase()
+          );
+
+          if (matchExacto || lista.length === 1) {
+            this.onArticuloSeleccionado(matchExacto ?? lista[0]);
+            return;
+          }
+
+          if (lista.length > 1) {
+            this.form.get('nombreCampania')?.setValue(codigo);
+            setTimeout(() => this.autoTrigger?.openPanel(), 50);
+            return;
+          }
+
+          this.form.get('nombreCampania')?.setValue(codigo, { emitEvent: false });
+          this.alertService.warning('Aviso', `No se encontró ningún artículo para "${codigo}".`);
+        },
+        error: (err) => {
+          console.error('Error al buscar artículo escaneado:', err);
+          this.alertService.error('Error', 'No se pudo consultar el artículo escaneado.');
+        },
+      });
+  }
+
+  private extraerCodigoArticulo(valor: string): string {
+    const limpio = (valor || '').trim();
+    if (!limpio) return '';
+
+    if (/^https?:\/\//i.test(limpio)) {
+      try {
+        const url = new URL(limpio);
+        const param =
+          url.searchParams.get('codArticulo') ||
+          url.searchParams.get('CodArticulo') ||
+          url.searchParams.get('articulo');
+        if (param?.trim()) {
+          return param.trim();
+        }
+      } catch {
+        // Si no es una URL válida, usar el texto escaneado completo
+      }
+    }
+
+    return limpio;
   }
 
   abrirModal() {

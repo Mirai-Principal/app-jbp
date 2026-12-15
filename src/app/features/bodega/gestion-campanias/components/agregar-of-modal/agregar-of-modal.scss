@@ -16,6 +16,15 @@
         flex: 1;
     }
 
+    .search-suffix-actions {
+        display: inline-flex;
+        align-items: center;
+
+        .btn-scan {
+            color: $primary;
+        }
+    }
+
     .buscar-btn {
         height: 56px;
         /* Match mat-form-field height */

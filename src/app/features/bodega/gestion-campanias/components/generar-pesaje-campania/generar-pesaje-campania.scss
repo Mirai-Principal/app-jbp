@@ -147,6 +147,15 @@ app-table {
     margin-right: 8px;
 }
 
+.search-suffix-actions {
+    display: inline-flex;
+    align-items: center;
+
+    .btn-scan {
+        color: $primary;
+    }
+}
+
 .articulo-mat-option {
     height: auto;
     min-height: 44px;

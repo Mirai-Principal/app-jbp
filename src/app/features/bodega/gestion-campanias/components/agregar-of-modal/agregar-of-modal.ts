@@ -12,12 +12,14 @@ import { SweetAlertService } from '../../../../../shared/alert/services/sweet-al
 import { PesajeCampaniaService } from '../../services/pesaje-campania.service';
 import { BodegaService } from '../../../bodega.service';
 import { OfLiberadaPesaje } from '../../../bodega.model';
+import { BarcodeScanner } from '../../../../../shared/barcode-scanner/barcode-scanner';
 
 @Component({
   selector: 'app-agregar-of-modal',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, Modal
+    CommonModule, FormsModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, Modal,
+    BarcodeScanner
   ],
   templateUrl: './agregar-of-modal.html',
   styleUrl: './agregar-of-modal.scss'
@@ -41,6 +43,7 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
   ofsLiberadas = signal<OfLiberadaPesaje[]>([]);
   isLoadingOfs = signal(false);
   selectedOfNum = signal<number | null>(null);
+  isScannerOpen = signal(false);
 
   private ofsSub?: Subscription;
   private buscarOfSub?: Subscription;
@@ -52,6 +55,7 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
       if (this.isOpen) {
         this.onOpen();
       } else {
+        this.isScannerOpen.set(false);
         this.ofsSub?.unsubscribe();
         this.buscarOfSub?.unsubscribe();
       }
@@ -69,6 +73,7 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.isScannerOpen.set(false);
     this.ofsSub?.unsubscribe();
     this.buscarOfSub?.unsubscribe();
   }
@@ -78,6 +83,7 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
     this.ofDetails.set(null);
     this.selectedOfNum.set(null);
     this.ofsLiberadas.set([]);
+    this.isScannerOpen.set(false);
 
     const codigo = this.codArticulo?.trim();
     if (codigo) {
@@ -171,6 +177,62 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
     setTimeout(() => {
       this.buscarOF();
     }, 10);
+  }
+
+  abrirEscanerOf() {
+    this.isScannerOpen.set(true);
+  }
+
+  cerrarEscanerOf() {
+    this.isScannerOpen.set(false);
+  }
+
+  onOfEscaneada(valor: string) {
+    this.cerrarEscanerOf();
+    const numOf = this.extraerNumeroOf(valor);
+    if (!numOf) {
+      this.alertService.warning('Aviso', 'El código escaneado no contiene un número de OF válido.');
+      return;
+    }
+
+    if (this.esOfExistente(Number(numOf))) {
+      this.alertService.warning('Aviso', '✅ La orden de fabricacion ya existe en la lista');
+      return;
+    }
+
+    this.searchNumOf = numOf;
+    this.selectedOfNum.set(Number(numOf));
+    this.buscarOF();
+  }
+
+  private extraerNumeroOf(valor: string): string {
+    const limpio = (valor || '').trim();
+    if (!limpio) return '';
+
+    if (/^https?:\/\//i.test(limpio)) {
+      try {
+        const url = new URL(limpio);
+        const param =
+          url.searchParams.get('of') ||
+          url.searchParams.get('OF') ||
+          url.searchParams.get('nroOf') ||
+          url.searchParams.get('docNum') ||
+          url.searchParams.get('DocNum');
+        if (param?.trim()) {
+          const soloDigitos = param.trim().match(/\d+/);
+          if (soloDigitos) return soloDigitos[0];
+        }
+      } catch {
+        // Ignorar URL inválida y continuar con extracción directa
+      }
+    }
+
+    if (/^\d+$/.test(limpio)) {
+      return limpio;
+    }
+
+    const match = limpio.match(/\d+/);
+    return match ? match[0] : '';
   }
 
   agregarOF() {
