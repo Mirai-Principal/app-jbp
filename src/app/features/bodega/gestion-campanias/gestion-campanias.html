@@ -98,24 +98,35 @@
                     </div>
                 </mat-form-field>
 
-                <mat-form-field appearance="outline" class="date-field">
-                    <mat-label>Buscar por fechas de la Campaña</mat-label>
-                    <mat-date-range-input [formGroup]="dateRangeForm" [rangePicker]="picker">
-                        <input matStartDate formControlName="start" placeholder="Fecha Inicio">
-                        <input matEndDate formControlName="end" placeholder="Fecha Fin">
+                <div class="date-filter-control">
+                    <mat-date-range-input class="hidden-date-input" [formGroup]="dateRangeForm" [rangePicker]="picker"
+                        aria-hidden="true">
+                        <input matStartDate formControlName="start" tabindex="-1">
+                        <input matEndDate formControlName="end" tabindex="-1">
                     </mat-date-range-input>
-                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                     <mat-date-range-picker #picker></mat-date-range-picker>
-                    @if (isSearchingDate()) {
-                    <mat-progress-spinner matPrefix mode="indeterminate" diameter="20"
-                        strokeWidth="3"></mat-progress-spinner>
-                    }
-                    @if (dateRangeForm.get('start')?.value || dateRangeForm.get('end')?.value) {
-                    <button mat-icon-button matSuffix (click)="dateRangeForm.reset()" type="button">
-                        <mat-icon>clear</mat-icon>
+
+                    <button mat-icon-button type="button" class="btn-date-trigger"
+                        [class.has-date]="!!getRangoFechasLabel()" (click)="picker.open()"
+                        title="Filtrar por fechas de la campaña" aria-label="Filtrar por fechas de la campaña">
+                        @if (isSearchingDate()) {
+                        <mat-progress-spinner mode="indeterminate" diameter="20" strokeWidth="3"></mat-progress-spinner>
+                        } @else {
+                        <mat-icon>date_range</mat-icon>
+                        }
                     </button>
+
+                    @if (getRangoFechasLabel(); as rangoFechas) {
+                    <div class="date-range-label" (click)="picker.open()" title="Cambiar rango de fechas">
+                        <span>{{ rangoFechas }}</span>
+                        <button mat-icon-button type="button" class="btn-clear-date"
+                            (click)="dateRangeForm.reset(); $event.stopPropagation()" title="Limpiar filtro de fechas"
+                            aria-label="Limpiar filtro de fechas">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </div>
                     }
-                </mat-form-field>
+                </div>
             </div>
 
             <div class="estado-filter-bar">

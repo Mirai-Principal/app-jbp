@@ -219,6 +219,20 @@ export class GestionCampanias {
     return this.datePipe.transform(str, formato, tz) || str;
   }
 
+  getRangoFechasLabel(): string {
+    const start = this.dateRangeForm.get('start')?.value;
+    const end = this.dateRangeForm.get('end')?.value;
+    if (!start && !end) return '';
+
+    const startFmt = start ? formatDate(start, 'dd/MM/yyyy', 'en-US') : '';
+    const endFmt = end ? formatDate(end, 'dd/MM/yyyy', 'en-US') : '';
+
+    if (startFmt && endFmt) {
+      return startFmt === endFmt ? startFmt : `${startFmt} - ${endFmt}`;
+    }
+    return startFmt || endFmt;
+  }
+
   cargarCampanias() {
     // Forzar actualización del stream reactivo para recargar los datos
     this.searchControl.setValue(this.searchControl.value);

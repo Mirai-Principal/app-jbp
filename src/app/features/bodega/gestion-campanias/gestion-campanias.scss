@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../../../shared/styles/colors' as *;
 
 .container {
@@ -74,20 +75,83 @@ mat-card {
         }
     }
 
-    .date-field {
-        flex: 1;
-        max-width: 350px;
-        margin-bottom: -1.25em;
+    .date-filter-control {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+
+        .hidden-date-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .btn-date-trigger {
+            color: $primary;
+            border: 1px solid $gray-300;
+            border-radius: 8px;
+            background-color: $white;
+            transition: background-color $transition-fast, border-color $transition-fast;
+
+            &:hover {
+                background-color: $primary-alpha-10;
+                border-color: $primary;
+            }
+
+            &.has-date {
+                background-color: $primary-alpha-10;
+                border-color: $primary;
+            }
+        }
+
+        .date-range-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 6px 4px 10px;
+            border-radius: 999px;
+            background-color: $primary-alpha-10;
+            color: $primary;
+            border: 1px solid $primary-alpha-20;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+
+            .btn-clear-date {
+                width: 24px;
+                height: 24px;
+                padding: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: $primary;
+
+                mat-icon {
+                    font-size: 16px;
+                    width: 16px;
+                    height: 16px;
+                }
+            }
+        }
     }
 
     @media (max-width: 768px) {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
         padding: 10px 8px;
 
-        .search-field,
-        .date-field {
+        .search-field {
+            flex: 1;
+            min-width: 200px;
             max-width: 100%;
             margin-bottom: 0;
         }
@@ -178,11 +242,6 @@ mat-progress-spinner {
     background-color: $gray-100;
     border-top: 1px solid $gray-200;
 
-    @media (max-width: 768px) {
-        padding: 6px 10px 8px;
-        gap: 8px;
-    }
-
     .filter-label {
         font-size: 0.875rem;
         font-weight: 600;
@@ -194,12 +253,89 @@ mat-progress-spinner {
             --mdc-chip-elevated-selected-container-color: #{$primary-alpha-10};
             --mdc-chip-selected-label-text-color: #{$primary};
             --mdc-chip-selected-checkmark-color: #{$primary};
+            @include mat.chips-overrides((
+                elevated-selected-container-color: $primary-alpha-10,
+                selected-label-text-color: $primary,
+                with-icon-selected-icon-color: $primary,
+            ));
         }
 
         .chip-finalizado.mat-mdc-chip-selected {
             --mdc-chip-elevated-selected-container-color: #e8f5e9;
             --mdc-chip-selected-label-text-color: #2e7d32;
             --mdc-chip-selected-checkmark-color: #2e7d32;
+            @include mat.chips-overrides((
+                elevated-selected-container-color: #e8f5e9,
+                selected-label-text-color: #2e7d32,
+                with-icon-selected-icon-color: #2e7d32,
+            ));
         }
+    }
+
+    @media (max-width: 768px) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding: 4px 8px 6px;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        @include mat.chips-overrides((
+            container-height: 26px,
+            label-text-size: 12px,
+            label-text-line-height: 16px,
+            with-icon-icon-size: 14px,
+        ));
+
+        ::ng-deep {
+            .mdc-evolution-chip-set__chips {
+                flex-wrap: nowrap !important;
+                margin-left: 0 !important;
+                gap: 6px;
+            }
+
+            .mat-mdc-chip {
+                margin: 0 !important;
+                flex-shrink: 0;
+            }
+
+            .mdc-evolution-chip__action--primary {
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+
+            .mdc-evolution-chip__graphic {
+                width: 16px !important;
+                height: 16px !important;
+                padding-left: 4px !important;
+                padding-right: 2px !important;
+            }
+
+            .mdc-evolution-chip__checkmark {
+                width: 14px !important;
+                height: 14px !important;
+            }
+        }
+    }
+
+    @media (max-width: 520px) {
+        .filter-label {
+            display: none;
+        }
+
+        @include mat.chips-overrides((
+            container-height: 24px,
+            label-text-size: 11.5px,
+            label-text-line-height: 14px,
+        ));
     }
 }
