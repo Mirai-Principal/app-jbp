@@ -83,10 +83,13 @@ mat-card {
     @media (max-width: 768px) {
         flex-direction: column;
         align-items: stretch;
+        gap: 10px;
+        padding: 10px 8px;
 
         .search-field,
         .date-field {
             max-width: 100%;
+            margin-bottom: 0;
         }
 
         > button {
@@ -174,6 +177,11 @@ mat-progress-spinner {
     padding: 8px 16px 12px;
     background-color: $gray-100;
     border-top: 1px solid $gray-200;
+
+    @media (max-width: 768px) {
+        padding: 6px 10px 8px;
+        gap: 8px;
+    }
 
     .filter-label {
         font-size: 0.875rem;

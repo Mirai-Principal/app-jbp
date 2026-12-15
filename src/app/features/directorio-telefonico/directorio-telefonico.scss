@@ -295,7 +295,7 @@ mat-card {
         .search-field {
             .mat-mdc-form-field-flex {
                 padding: 0 12px;
-                height: 48px;
+                height: 44px;
             }
 
             .search-icon {
@@ -318,7 +318,7 @@ mat-card {
         }
 
         .export-button {
-            height: 48px;
+            height: 44px;
             width: 100%; // Make it full width on mobile if it wraps, or keep auto
         }
     }
@@ -333,7 +333,7 @@ mat-card {
 
             .mat-mdc-form-field-flex {
                 padding: 0 10px;
-                height: 44px;
+                height: 40px;
             }
 
             .search-icon {
@@ -356,7 +356,7 @@ mat-card {
         }
 
         .export-button {
-            height: 44px;
+            height: 40px;
         }
     }
 }

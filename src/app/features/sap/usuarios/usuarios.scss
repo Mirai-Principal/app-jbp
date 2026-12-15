@@ -126,6 +126,14 @@ mat-card {
             font-weight: 500;
             transition: background $transition-fast, box-shadow $transition-fast;
 
+            @media (max-width: 768px) {
+                height: 44px;
+            }
+
+            @media (max-width: 480px) {
+                height: 40px;
+            }
+
             &:hover {
                 background: $primary-dark;
                 box-shadow: 0 4px 10px $primary-alpha-30;

@@ -28,6 +28,11 @@ mat-card {
     flex-direction: column;
     gap: 20px;
 
+    @media (max-width: 768px) {
+        padding: 14px 12px;
+        gap: 12px;
+    }
+
     .title-container {
         display: flex;
         align-items: center;
@@ -62,7 +67,7 @@ mat-card {
 
         @media (max-width: 768px) {
             grid-template-columns: 1fr;
-            gap: 16px;
+            gap: 10px;
         }
 
         .full-span {

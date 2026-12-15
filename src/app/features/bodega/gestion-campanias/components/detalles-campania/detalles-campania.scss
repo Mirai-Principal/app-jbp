@@ -37,6 +37,12 @@ mat-card {
     border-radius: 8px;
     border: 1px solid $gray-200;
 
+    @media (max-width: 768px) {
+        padding: 14px 12px;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
     .info-item {
         display: flex;
         flex-direction: column;
