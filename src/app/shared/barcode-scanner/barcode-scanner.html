@@ -1,0 +1,63 @@
+<app-modal [isOpen]="isOpen()" [title]="title()" [subtitle]="subtitle()" maxWidth="540px" (close)="cerrar()"
+    (backdropClick)="cerrar()">
+    <div class="container">
+        <mat-card>
+            <mat-card-content>
+                <div class="scanner-viewport">
+                    <div [id]="readerId" class="scanner-reader"></div>
+
+                    @if (isStarting() || isScanningFile()) {
+                    <div class="scanner-loading-overlay">
+                        <mat-progress-spinner mode="indeterminate" diameter="40" strokeWidth="3"></mat-progress-spinner>
+                        <span>{{ isScanningFile() ? 'Analizando imagen...' : 'Iniciando cámara...' }}</span>
+                    </div>
+                    }
+                </div>
+
+                @if (errorMessage(); as error) {
+                <div class="scanner-error">
+                    <mat-icon>error_outline</mat-icon>
+                    <span>{{ error }}</span>
+                    <button mat-stroked-button color="primary" type="button" (click)="reintentar()">
+                        Reintentar
+                    </button>
+                </div>
+                }
+
+                <div class="scanner-controls">
+                    @if (cameras().length > 1) {
+                    <mat-form-field appearance="outline" class="camera-select">
+                        <mat-label>Cámara</mat-label>
+                        <mat-select [value]="selectedCameraId()" (selectionChange)="cambiarCamara($event.value)">
+                            @for (cam of cameras(); track cam.id) {
+                            <mat-option [value]="cam.id">{{ cam.label }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    }
+
+                    <div class="control-actions">
+                        @if (torchSupported()) {
+                        <button mat-icon-button type="button" (click)="alternarLinterna()"
+                            [color]="torchOn() ? 'accent' : undefined"
+                            [title]="torchOn() ? 'Apagar linterna' : 'Encender linterna'">
+                            <mat-icon>{{ torchOn() ? 'flashlight_on' : 'flashlight_off' }}</mat-icon>
+                        </button>
+                        }
+
+                        <input #fileInput type="file" accept="image/*" hidden (change)="escanearDesdeImagen($event)" />
+                        <button mat-stroked-button type="button" (click)="fileInput.click()"
+                            [disabled]="isScanningFile()">
+                            <mat-icon>image_search</mat-icon>
+                            Desde imagen
+                        </button>
+
+                        <button mat-button color="warn" type="button" (click)="cerrar()">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+</app-modal>

@@ -65,6 +65,15 @@ mat-card {
         margin-bottom: -1.25em;
     }
 
+    .search-suffix-actions {
+        display: inline-flex;
+        align-items: center;
+
+        .btn-scan {
+            color: $primary;
+        }
+    }
+
     .date-field {
         flex: 1;
         max-width: 350px;
@@ -80,7 +89,7 @@ mat-card {
             max-width: 100%;
         }
 
-        button {
+        > button {
             width: 100%;
         }
     }

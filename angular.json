@@ -40,7 +40,8 @@
               "canvg",
               "core-js",
               "raf",
-              "rgbcolor"
+              "rgbcolor",
+              "html5-qrcode"
             ]
           },
           "configurations": {

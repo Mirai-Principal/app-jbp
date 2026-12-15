@@ -24,6 +24,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { HelpModal } from "../../../shared/help-modal/help-modal";
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatChipListboxChange, MatChipsModule } from '@angular/material/chips';
+import { BarcodeScanner } from '../../../shared/barcode-scanner/barcode-scanner';
 
 type FiltroEstadoCampania = 'TODAS' | 'ACTIVA' | 'FINALIZADO';
 
@@ -49,7 +50,8 @@ type FiltroEstadoCampania = 'TODAS' | 'ACTIVA' | 'FINALIZADO';
     MatNativeDateModule,
     HelpModal,
     MatSlideToggleModule,
-    MatChipsModule
+    MatChipsModule,
+    BarcodeScanner
   ],
   providers: [DatePipe],
   templateUrl: './gestion-campanias.html',
@@ -65,6 +67,7 @@ export class GestionCampanias {
   // signals
   campanias = signal<Campania[]>([]);
   isModalOpen = signal(false);
+  isScannerOpen = signal(false);
   isLoading = signal(false);
   isSearching = signal(false);
   isSearchingDate = signal(false);
@@ -228,6 +231,44 @@ export class GestionCampanias {
 
   closeModal() {
     this.isModalOpen.set(false);
+  }
+
+  abrirEscaner() {
+    this.isScannerOpen.set(true);
+  }
+
+  cerrarEscaner() {
+    this.isScannerOpen.set(false);
+  }
+
+  onCodigoEscaneado(valor: string) {
+    const codigo = this.extraerCodigoEscaneado(valor);
+    if (!codigo) return;
+    this.searchControl.setValue(codigo);
+  }
+
+  private extraerCodigoEscaneado(valor: string): string {
+    const limpio = (valor || '').trim();
+    if (!limpio) return '';
+
+    if (/^https?:\/\//i.test(limpio)) {
+      try {
+        const url = new URL(limpio);
+        const param =
+          url.searchParams.get('codArticulo') ||
+          url.searchParams.get('CodArticulo') ||
+          url.searchParams.get('articulo') ||
+          url.searchParams.get('of') ||
+          url.searchParams.get('lote');
+        if (param?.trim()) {
+          return param.trim();
+        }
+      } catch {
+        // Si no es una URL válida, usar el texto escaneado completo
+      }
+    }
+
+    return limpio;
   }
 
   onCampaniaCreada() {

@@ -32,7 +32,10 @@
                         <ul>
                             <li><strong>Buscador de texto:</strong> Permite encontrar campañas escribiendo al menos
                                 <strong>3 caracteres</strong> del nombre del artículo semielaborado, <strong>código de
-                                    artículo</strong> o <strong>Número de OF</strong>.</li>
+                                    artículo</strong> o <strong>Número de OF</strong>. También puedes pulsar el icono de
+                                escáner (<mat-icon
+                                    style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">qr_code_scanner</mat-icon>)
+                                para leer un código QR o de barras con la cámara.</li>
                             <li><strong>Filtro de fechas:</strong> Selecciona un rango en el calendario para ver
                                 únicamente las campañas programadas para esos días. Haz doble clic sobre una fecha para
                                 seleccionar un día en específico. <em>(Los filtros de texto y fechas se limpian
@@ -77,11 +80,18 @@
                     }@else {
                     <mat-icon matPrefix>search</mat-icon>
                     }
-                    @if (searchControl.value) {
-                    <button mat-icon-button matSuffix (click)="searchControl.setValue('')" type="button">
-                        <mat-icon>clear</mat-icon>
-                    </button>
-                    }
+                    <div matSuffix class="search-suffix-actions">
+                        @if (searchControl.value) {
+                        <button mat-icon-button (click)="searchControl.setValue('')" type="button"
+                            title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+                            <mat-icon>clear</mat-icon>
+                        </button>
+                        }
+                        <button mat-icon-button type="button" class="btn-scan" (click)="abrirEscaner()"
+                            title="Escanear código QR o de barras" aria-label="Escanear código QR o de barras">
+                            <mat-icon>qr_code_scanner</mat-icon>
+                        </button>
+                    </div>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline" class="date-field">
@@ -174,3 +184,9 @@
         (campaniaActualizada)="onCampaniaActualizada($event)"></app-detalles-campania>
     }
 </app-modal>
+
+<!-- Modal Escáner QR / Códigos de Barras -->
+<app-barcode-scanner [isOpen]="isScannerOpen()" title="Escanear código para buscar"
+    subtitle="Escanea un código de barras o QR (código de artículo o número de OF)"
+    (scanned)="onCodigoEscaneado($event)" (closed)="cerrarEscaner()">
+</app-barcode-scanner>

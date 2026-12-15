@@ -1,0 +1,107 @@
+@use '../styles/colors' as *;
+
+.container {
+    margin: auto;
+    max-width: 100%;
+}
+
+mat-card {
+    background-color: $background-content;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+    padding: 0;
+
+    mat-card-content {
+        padding: 0;
+    }
+
+    @media (max-width: 768px) {
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+}
+
+.scanner-viewport {
+    position: relative;
+    width: 100%;
+    min-height: 260px;
+    background-color: #111;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scanner-reader {
+    width: 100%;
+
+    ::ng-deep video {
+        width: 100% !important;
+        height: auto !important;
+        display: block;
+        border-radius: 8px;
+    }
+}
+
+.scanner-loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 15, 15, 0.78);
+    color: $white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 0.9rem;
+    z-index: 2;
+}
+
+.scanner-error {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: #ffebee;
+    color: #c62828;
+    border: 1px solid #ffcdd2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+
+    span {
+        flex: 1;
+        min-width: 180px;
+    }
+}
+
+.scanner-controls {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    .camera-select {
+        flex: 1;
+        min-width: 180px;
+        margin-bottom: -1.25em;
+    }
+
+    .control-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        flex-wrap: wrap;
+    }
+}
