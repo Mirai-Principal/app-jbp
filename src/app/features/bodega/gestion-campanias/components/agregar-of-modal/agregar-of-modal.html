@@ -1,5 +1,5 @@
 <!-- Modal Agregar OF -->
-<app-modal [isOpen]="isOpen" title="Agregar Orden de Fabricación" [closeOnBackdropClick]="true"
+<app-modal [isOpen]="isOpen" title="Agregar Órdenes de Fabricación" [closeOnBackdropClick]="!isAdding()"
     (close)="closeModal.emit()" (backdropClick)="closeModal.emit()" maxWidth="560px">
     <div class="modal-form">
         <div class="ofs-liberadas-section">
@@ -13,7 +13,7 @@
                 </div>
                 @if (codArticulo) {
                 <button mat-icon-button type="button" (click)="cargarOfsLiberadas(codArticulo)"
-                    [disabled]="isLoadingOfs()" title="Recargar OFs">
+                    [disabled]="isLoadingOfs() || isAdding()" title="Recargar OFs">
                     <mat-icon>refresh</mat-icon>
                 </button>
                 }
@@ -22,7 +22,7 @@
             @if (!codArticulo) {
             <div class="ofs-hint">
                 <mat-icon>info_outline</mat-icon>
-                <span>Seleccione un artículo semielaborado para listar sus OFs liberadas, o busque por número de OF.</span>
+                <span>Seleccione un artículo semielaborado para listar sus OFs liberadas.</span>
             </div>
             } @else if (isLoadingOfs()) {
             <div class="ofs-loading">
@@ -35,94 +35,56 @@
                 <span>No se encontraron OFs liberadas para este artículo.</span>
             </div>
             } @else {
+            @if (ofsDisponibles().length > 1) {
+            <div class="ofs-select-all">
+                <mat-checkbox color="primary" [checked]="todasSeleccionadas()" [indeterminate]="algunasSeleccionadas()"
+                    [disabled]="isAdding()" (change)="toggleSeleccionarTodas($event.checked)">
+                    Seleccionar todas ({{ ofsDisponibles().length }})
+                </mat-checkbox>
+            </div>
+            }
+
             <div class="ofs-list">
                 @for (ofItem of ofsLiberadas(); track ofItem.NumOrdenFabricacion) {
-                <button type="button" class="of-item"
-                    [class.selected]="selectedOfNum() === ofItem.NumOrdenFabricacion"
+                <div class="of-item" role="checkbox"
+                    [attr.aria-checked]="estaSeleccionada(ofItem.NumOrdenFabricacion)"
+                    [attr.aria-disabled]="esOfExistente(ofItem.NumOrdenFabricacion) || isAdding()"
+                    [class.selected]="estaSeleccionada(ofItem.NumOrdenFabricacion)"
                     [class.added]="esOfExistente(ofItem.NumOrdenFabricacion)"
-                    [disabled]="esOfExistente(ofItem.NumOrdenFabricacion)"
-                    (click)="seleccionarOfLiberada(ofItem)">
+                    (click)="toggleSeleccion(ofItem)">
+                    <mat-checkbox color="primary" [checked]="estaSeleccionada(ofItem.NumOrdenFabricacion)"
+                        [disabled]="esOfExistente(ofItem.NumOrdenFabricacion) || isAdding()"
+                        (click)="$event.stopPropagation()" (change)="toggleSeleccion(ofItem)">
+                    </mat-checkbox>
                     <div class="of-item-main">
                         <span class="of-num">OF {{ ofItem.NumOrdenFabricacion }}</span>
                         <span class="of-lote">Lote: {{ ofItem.Lote || 'Sin lote' }}</span>
                     </div>
                     @if (esOfExistente(ofItem.NumOrdenFabricacion)) {
                     <span class="of-badge-added">Agregada</span>
-                    } @else {
-                    <mat-icon class="of-select-icon">{{ selectedOfNum() === ofItem.NumOrdenFabricacion ? 'check_circle' : 'chevron_right' }}</mat-icon>
                     }
-                </button>
+                </div>
                 }
             </div>
             }
         </div>
 
-        <div class="search-row">
-            <mat-form-field appearance="outline" class="flex-grow" (keyup.enter)="buscarOF()">
-                <mat-label>Buscar o escanear OF</mat-label>
-                <input #searchInput matInput [(ngModel)]="searchNumOf" (ngModelChange)="ofDetails.set(null); selectedOfNum.set(null)"
-                    (paste)="onPaste()" placeholder="Ej: 30026695" type="number" />
-                @if (isLoading()) {
-                <mat-progress-spinner matPrefix mode="indeterminate" diameter="24"
-                    strokeWidth="3"></mat-progress-spinner>
-                }@else {
-                <mat-icon matPrefix>search</mat-icon>
-                }
-                <div matSuffix class="search-suffix-actions">
-                    @if (searchNumOf) {
-                    <button mat-icon-button (click)="searchNumOf = ''; ofDetails.set(null); selectedOfNum.set(null)"
-                        type="button" title="Limpiar" aria-label="Limpiar búsqueda de OF">
-                        <mat-icon>clear</mat-icon>
-                    </button>
-                    }
-                    <button mat-icon-button type="button" class="btn-scan" (click)="abrirEscanerOf()"
-                        [disabled]="isLoading()" title="Escanear código QR o de barras de OF"
-                        aria-label="Escanear código QR o de barras de OF">
-                        <mat-icon>qr_code_scanner</mat-icon>
-                    </button>
-                </div>
-            </mat-form-field>
-            <button mat-raised-button color="primary" class="buscar-btn" (click)="buscarOF()"
-                [disabled]="isLoading()">Buscar</button>
-        </div>
-
-        <div class="info-card">
-            <div class="info-row">
-                <span class="label">Producto a fabricar:</span>
-                <span class="value">{{ ofDetails()?.Articulo}}</span>
-            </div>
-            <div class="info-row">
-                <span class="label">Lote a fabricar:</span>
-                <span class="value">{{ ofDetails()?.Lote}}</span>
-            </div>
-            <div class="info-row">
-                <span class="label">Fecha de inicio:</span>
-                <span class="value">{{ ofDetails()?.FechaInicio}}</span>
-            </div>
-            <div class="info-row">
-                <span class="label">Fecha de finalización:</span>
-                <span class="value">{{ ofDetails()?.FechaFinalizacion}}</span>
-            </div>
-            <div class="info-row">
-                <span class="label">Fecha de fabricación:</span>
-                <span class="value">{{ ofDetails()?.FechaFabricacion }}</span>
-            </div>
-            <div class="info-row">
-                <span class="label">Estado:</span>
-                <span class="value">{{ ofDetails()?.Estado}}</span>
-            </div>
-        </div>
-
         <div class="modal-actions">
-            <button mat-raised-button class="btn-premium-add" (click)="agregarOF()" [disabled]="!ofDetails()">
-                <mat-icon>add_circle_outline</mat-icon> {{ btnText }}
+            @if (selectedOfNums().length > 0) {
+            <span class="selected-count">
+                {{ selectedOfNums().length }} seleccionada{{ selectedOfNums().length === 1 ? '' : 's' }}
+            </span>
+            }
+            <button mat-raised-button class="btn-premium-add" (click)="agregarOFs()"
+                [disabled]="selectedOfNums().length === 0 || isAdding()">
+                @if (isAdding()) {
+                <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+                <span>Agregando...</span>
+                } @else {
+                <mat-icon>add_circle_outline</mat-icon>
+                <span>{{ btnText }}@if (selectedOfNums().length > 1) { ({{ selectedOfNums().length }})}</span>
+                }
             </button>
         </div>
     </div>
 </app-modal>
-
-<!-- Escáner QR / Códigos de Barras para OF -->
-<app-barcode-scanner [isOpen]="isScannerOpen()" title="Escanear Orden de Fabricación"
-    subtitle="Escanea el código QR o de barras de la OF" (scanned)="onOfEscaneada($event)"
-    (closed)="cerrarEscanerOf()">
-</app-barcode-scanner>

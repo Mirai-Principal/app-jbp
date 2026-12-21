@@ -24,11 +24,10 @@
                                     style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">qr_code_scanner</mat-icon>),
                                 define el rango de fechas de inicio y fin, y opcionalmente agrega una
                                 <strong>descripción</strong>.</li>
-                            <li>Usa el botón <strong>"Agregar OF"</strong> para seleccionar directamente entre las
-                                <strong>OFs liberadas</strong> del artículo seleccionado, o buscar/escanear por número de
-                                OF (también mediante el icono de cámara <mat-icon
-                                    style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">qr_code_scanner</mat-icon>).
-                                El sistema validará que no agregues la misma OF dos veces.</li>
+                            <li>Usa el botón <strong>"Agregar OF"</strong> para marcar con casillas una o varias
+                                <strong>OFs liberadas</strong> del artículo seleccionado (o usar <strong>"Seleccionar
+                                    todas"</strong> cuando haya varias disponibles) y agregarlas al mismo tiempo.
+                                Las OFs ya agregadas aparecerán deshabilitadas para evitar duplicados.</li>
                             <li>Haz clic en <strong>"Guardar Campaña"</strong> para registrarla.</li>
                         </ol>
 
@@ -40,10 +39,12 @@
                                 escáner (<mat-icon
                                     style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">qr_code_scanner</mat-icon>)
                                 para leer un código QR o de barras con la cámara.</li>
-                            <li><strong>Filtro de fechas:</strong> Selecciona un rango en el calendario para ver
-                                únicamente las campañas programadas para esos días. Haz doble clic sobre una fecha para
-                                seleccionar un día en específico. <em>(Los filtros de texto y fechas se limpian
-                                    mutuamente.)</em></li>
+                            <li><strong>Filtro de fechas:</strong> Pulsa el icono de calendario (<mat-icon
+                                    style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">date_range</mat-icon>)
+                                junto al buscador para elegir un rango de fechas (haz doble clic sobre una fecha para
+                                seleccionar un día en específico). Al aplicar el filtro aparecerá una etiqueta con el
+                                rango seleccionado y el botón <strong>×</strong> para limpiarlo. <em>(Los filtros de texto
+                                    y fechas se limpian mutuamente.)</em></li>
                             <li><strong>Filtro por estado:</strong> Usa los chips <em>Todas</em>, <em>Activas</em> o
                                 <em>Finalizadas</em> para filtrar las campañas según su estado.</li>
                         </ul>
@@ -67,7 +68,8 @@
                             <li><strong>En Pesaje:</strong> Usa el interruptor de la columna <em>En Pesaje</em> para
                                 indicar qué campaña ingresa al proceso de pesaje. Solo puede haber <strong>una campaña
                                     activa a la vez</strong>: si intentas activar otra, el sistema solicitará confirmación y
-                                desactivará automáticamente la anterior; para desactivar no requiere confirmación. Este
+                                desactivará automáticamente la anterior; al desactivar también solicitará confirmación
+                                para evitar interrumpir un fraccionamiento en curso. Este
                                 interruptor está deshabilitado en campañas finalizadas, y mientras una campaña esté en
                                 pesaje no se puede eliminar la campaña ni sus OFs (debes desactivarla primero).</li>
                         </ul>

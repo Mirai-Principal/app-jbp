@@ -72,7 +72,8 @@ export class GenerarPesajeCampania {
   ordenesFabricacion = signal<any[]>([]);
   ofsExistentes = computed(() => this.ordenesFabricacion().map(o => o.DocNum));
   tableColumns: TableColumn[] = [
-    { columnDef: 'DocNum', header: 'Num. OF' },
+    { columnDef: 'DocNum', header: 'OF' },
+    { columnDef: 'DOC_NUM_ST', header: 'ST', cell: (el: any) => el.DOC_NUM_ST ?? el.DocNumST ?? '—' },
     { columnDef: 'Lote', header: 'Lote' },
     { columnDef: 'Articulo', header: 'Articulo' },
     { columnDef: 'FechaInicio', header: 'Fecha de Inicio' },
@@ -163,7 +164,10 @@ export class GenerarPesajeCampania {
   }
 
   getNombreCampaniaTexto(): string {
-    return (this.articuloSeleccionado()?.Articulo || '').trim();
+    const nombreBase = (this.articuloSeleccionado()?.Articulo || '').trim();
+    if (!nombreBase) return '';
+    const fechaCreacion = formatDate(new Date(), 'ddMMyyyy', 'en-US');
+    return `${nombreBase} - ${fechaCreacion}`;
   }
 
   limpiarNombreCampania(): void {
@@ -251,17 +255,20 @@ export class GenerarPesajeCampania {
     this.modalService.closeModal();
   }
 
-  agregarOF(ofDetalle: any) {
-    if (ofDetalle) {
-      //controlar ingreso repetidos
-      const ofExistente = this.ordenesFabricacion().find(o => o.DocNum === ofDetalle.DocNum);
-      if (ofExistente) {
-        this.alertService.warning('Aviso', '✅ La orden de fabricacion ya existe en la lista');
-        return;
-      }
-      this.ordenesFabricacion.update((items) => [...items, ofDetalle]);
-      this.cerrarModal();
+  agregarOF(ofDetalles: any | any[]) {
+    const lista = Array.isArray(ofDetalles) ? ofDetalles : ofDetalles ? [ofDetalles] : [];
+    if (lista.length === 0) return;
+
+    const existentes = new Set(this.ordenesFabricacion().map(o => Number(o.DocNum)));
+    const nuevas = lista.filter(o => !existentes.has(Number(o.DocNum)));
+
+    if (nuevas.length === 0) {
+      this.alertService.warning('Aviso', '✅ Las órdenes de fabricación seleccionadas ya existen en la lista');
+      return;
     }
+
+    this.ordenesFabricacion.update(items => [...items, ...nuevas]);
+    this.cerrarModal();
   }
 
   guardarCampania() {

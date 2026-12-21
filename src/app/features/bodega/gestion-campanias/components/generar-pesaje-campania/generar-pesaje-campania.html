@@ -77,7 +77,7 @@
                             <span class="selected-label">Campaña basada en el artículo semielaborado:</span>
                             <div class="selected-details">
                                 <span class="selected-code">{{ art.CodArticulo }}</span>
-                                <span class="selected-name">{{ art.Articulo }}</span>
+                                <span class="selected-name">{{ getNombreCampaniaTexto() }}</span>
                             </div>
                         </div>
                         <button mat-icon-button type="button" class="selected-clear-btn"
@@ -124,7 +124,7 @@
                 } @else if (column.columnDef === 'Articulo') {
                 <small>{{ element[column.columnDef] }}</small>
                 } @else {
-                {{ element[column.columnDef] }}
+                {{ column.cell ? column.cell(element) : element[column.columnDef] }}
                 }
             </ng-template>
 

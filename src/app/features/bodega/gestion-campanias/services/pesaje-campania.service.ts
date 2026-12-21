@@ -13,9 +13,9 @@ export class PesajeCampaniaService {
   private getUrlEndpointService = inject(GetUrlEndpointService);
   private http = inject(HttpClient);
 
-  buscarOF(DocNum: number): Observable<any> {
-    const url = `${this.getUrlEndpointService.backend_api}/of/getOrdenFab/${DocNum}`;
-    return this.http.get<any>(url);
+  buscarOF(OFs: number[]): Observable<any[]> {
+    const url = `${this.getUrlEndpointService.backend_api}/of/getOrdenesFab`;
+    return this.http.post<any[]>(url, OFs);
   }
 
   crearCampania(datos: any): Observable<any> {

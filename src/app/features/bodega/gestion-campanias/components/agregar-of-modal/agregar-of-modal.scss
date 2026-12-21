@@ -3,98 +3,23 @@
 .modal-form {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-    padding-top: 1rem;
-}
-
-.search-row {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-
-    .flex-grow {
-        flex: 1;
-    }
-
-    .search-suffix-actions {
-        display: inline-flex;
-        align-items: center;
-
-        .btn-scan {
-            color: $primary;
-        }
-    }
-
-    .buscar-btn {
-        height: 56px;
-        /* Match mat-form-field height */
-        padding: 0 2rem;
-        font-size: 1rem;
-        border-radius: 8px;
-    }
-
-    @media (max-width: 768px) {
-        gap: 0.5rem;
-
-        .buscar-btn {
-            height: 44px;
-            padding: 0 1.25rem;
-            font-size: 0.9rem;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .buscar-btn {
-            height: 40px;
-            padding: 0 0.9rem;
-        }
-    }
-}
-
-@media (max-width: 768px) {
-    .modal-form {
-        gap: 0.85rem;
-        padding-top: 0.5rem;
-    }
-}
-
-.info-card {
-    background-color: $gray-100;
-    padding: 1rem;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    border: 1px solid var(--border-color);
-
-    .info-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid var(--border-color);
-
-        &:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .label {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        .value {
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            text-align: right;
-        }
-    }
+    gap: 1.25rem;
+    padding-top: 0.75rem;
 }
 
 .modal-actions {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.selected-count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $primary;
+    margin-right: auto;
 }
 
 .btn-premium-add {
@@ -103,7 +28,7 @@
     padding: 0.75rem 1.5rem;
     border-radius: 20px;
     font-weight: 600;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     cursor: pointer;
@@ -140,7 +65,7 @@
     padding: 0.75rem 1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.65rem;
 }
 
 .ofs-header {
@@ -175,6 +100,14 @@
     font-weight: 700;
 }
 
+.ofs-select-all {
+    padding: 0.2rem 0.4rem 0.45rem;
+    border-bottom: 1px solid $gray-200;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: $gray-700;
+}
+
 .ofs-hint,
 .ofs-loading,
 .ofs-empty {
@@ -197,7 +130,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-    max-height: 190px;
+    max-height: 340px;
     overflow-y: auto;
     padding-right: 0.25rem;
 }
@@ -205,33 +138,28 @@
 .of-item {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem;
     width: 100%;
-    padding: 0.55rem 0.75rem;
+    padding: 0.45rem 0.75rem 0.45rem 0.35rem;
     border-radius: 8px;
     border: 1px solid $gray-200;
     background: $white;
     cursor: pointer;
     text-align: left;
     transition: all 0.2s ease;
+    box-sizing: border-box;
 
-    &:hover:not(:disabled) {
+    &:hover:not(.added) {
         border-color: $primary;
         background: $primary-alpha-10;
     }
 
     &.selected {
         border-color: $primary;
-        background: $primary-alpha-20;
-
-        .of-select-icon {
-            color: $primary;
-        }
+        background: $primary-alpha-10;
     }
 
-    &.added,
-    &:disabled {
+    &.added {
         background: $gray-100;
         border-color: $gray-300;
         opacity: 0.7;
@@ -242,7 +170,8 @@
 .of-item-main {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.1rem;
+    flex: 1;
     min-width: 0;
 }
 
@@ -267,7 +196,13 @@
     white-space: nowrap;
 }
 
-.of-select-icon {
-    color: $gray-600;
-    flex-shrink: 0;
+@media (max-width: 768px) {
+    .modal-form {
+        gap: 0.85rem;
+        padding-top: 0.5rem;
+    }
+
+    .ofs-list {
+        max-height: 50vh;
+    }
 }
