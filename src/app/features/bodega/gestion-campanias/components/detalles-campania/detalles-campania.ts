@@ -71,9 +71,10 @@ export class DetallesCampania implements OnInit, OnChanges {
   form: FormGroup;
 
   columns: TableColumn[] = [
-    { columnDef: 'NRO_OF', header: 'Num. OF' },
+    { columnDef: 'NRO_OF', header: 'OF' },
+    { columnDef: 'DOC_NUM_ST', header: 'ST', cell: (el: any) => el.DOC_NUM_ST ?? el.DocNumST ?? '—' },
     { columnDef: 'LOTE', header: 'Lote', cell: (el: any) => el.LOTE ?? el.Lote ?? '' },
-    { columnDef: 'Articulo', header: 'Articulo', cell: (el: any) => el.ARTICULO || el.Articulo || this.campania?.NOMBRE || '' },
+    { columnDef: 'Articulo', header: 'Articulo', cell: (el: any) => el.ARTICULO || el.Articulo || this.getNombreArticuloBase() },
     { columnDef: 'FECHA_INICIO', header: 'Fecha de Inicio', cell: (el: any) => this.formatearFecha(el.FECHA_INICIO ?? el.FechaInicio) },
     { columnDef: 'FECHA_FINALIZACION', header: 'Fecha de Finalización', cell: (el: any) => this.formatearFecha(el.FECHA_FINALIZACION ?? el.FechaFinalizacion) },
     { columnDef: 'FECHA_FABRICACION', header: 'Fecha de Fabricación', cell: (el: any) => this.formatearFecha(el.FECHA_FABRICACION ?? el.FechaFabricacion) },
@@ -226,6 +227,7 @@ export class DetallesCampania implements OnInit, OnChanges {
           next: (res) => {
             this.alertService.success('OF Eliminada', res.message);
             this.cargarDetalles(this.campania.ID);
+            this.campaniaActualizada.emit(this.campania);
           },
           error: (err) => {
             this.alertService.error('Error', `❌ ${err.error.message}\n${err.error.error}`);
@@ -262,10 +264,14 @@ export class DetallesCampania implements OnInit, OnChanges {
     });
   }
 
+  private getNombreArticuloBase(): string {
+    return (this.campania?.NOMBRE || '').trim().replace(/\s*-\s*\d{8}$/, '');
+  }
+
   abrirModalAgregarOf() {
     if (this.isFinalizada()) return;
     if (!this.codArticuloCampania() && this.campania?.NOMBRE?.trim()) {
-      const nombre = this.campania.NOMBRE.trim();
+      const nombre = this.getNombreArticuloBase();
       this.pesajeCampaniaService.articulosFind(nombre).subscribe({
         next: (articulos) => {
           const match = (articulos || []).find(
@@ -285,40 +291,44 @@ export class DetallesCampania implements OnInit, OnChanges {
     this.isModalAgregarOpen.set(false);
   }
 
-  onOfAgregada(ofDetalle: any) {
+  onOfAgregada(ofDetalles: any | any[]) {
     if (this.isFinalizada()) return;
-    if (ofDetalle) {
-      // Verificar si ya existe en la campaña actual
-      const existe = this.detalles().find(d => d.NRO_OF == ofDetalle.DocNum);
-      if (existe) {
-        this.alertService.warning('Aviso', '✅ La orden de fabricación ya existe en esta campaña');
-        return;
-      }
+    const lista = Array.isArray(ofDetalles) ? ofDetalles : ofDetalles ? [ofDetalles] : [];
+    if (lista.length === 0) return;
 
-      this.isLoading.set(true);
-      const payload = [{
-        campaniaId: this.campania.ID.toString(),
-        DocNum: ofDetalle.DocNum,
-        IdST: ofDetalle.IdST || 0,
-        Lote: ofDetalle.Lote || '',
-        FechaInicio: ofDetalle.FechaInicio || null,
-        FechaFinalizacion: ofDetalle.FechaFinalizacion || null,
-        FechaFabricacion: ofDetalle.FechaFabricacion || null,
-        Estado: ofDetalle.Estado || ''
-      }];
+    const existentes = new Set(this.detalles().map(d => Number(d.NRO_OF)));
+    const nuevas = lista.filter(o => !existentes.has(Number(o.DocNum)));
 
-      this.pesajeCampaniaService.crearDetalleCampania(payload).subscribe({
-        next: (res) => {
-          this.alertService.success('Agregado', res.message);
-          this.cerrarModalAgregarOf();
-          this.cargarDetalles(this.campania.ID);
-        },
-        error: (err) => {
-          this.alertService.error('Error', `❌ ${err.error?.message}\n${err.error?.error || ''}`);
-          this.isLoading.set(false);
-        }
-      });
+    if (nuevas.length === 0) {
+      this.alertService.warning('Aviso', '✅ Las órdenes de fabricación seleccionadas ya existen en esta campaña');
+      return;
     }
+
+    this.isLoading.set(true);
+    const payload = nuevas.map(ofDetalle => ({
+      campaniaId: this.campania.ID.toString(),
+      DocNum: ofDetalle.DocNum,
+      IdST: ofDetalle.IdST || 0,
+      DOC_NUM_ST: ofDetalle.DOC_NUM_ST ?? 0,
+      Lote: ofDetalle.Lote || '',
+      FechaInicio: ofDetalle.FechaInicio || null,
+      FechaFinalizacion: ofDetalle.FechaFinalizacion || null,
+      FechaFabricacion: ofDetalle.FechaFabricacion || null,
+      Estado: ofDetalle.Estado || ''
+    }));
+
+    this.pesajeCampaniaService.crearDetalleCampania(payload).subscribe({
+      next: (res) => {
+        this.alertService.success('Agregado', res.message);
+        this.cerrarModalAgregarOf();
+        this.cargarDetalles(this.campania.ID);
+        this.campaniaActualizada.emit(this.campania);
+      },
+      error: (err) => {
+        this.alertService.error('Error', `❌ ${err.error?.message}\n${err.error?.error || ''}`);
+        this.isLoading.set(false);
+      }
+    });
   }
 
   toggleEdit() {

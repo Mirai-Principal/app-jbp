@@ -10,7 +10,6 @@ import { ButtonLoader } from "../../../shared/button-loader/button-loader";
 import { ParticipantesService } from './services/participantes.service';
 import { ModalService } from '../../../shared/modal/services/modal.service';
 import { Modal } from "../../../shared/modal/modal";
-import { forkJoin } from 'rxjs';
 import { LoaderPage } from "../../../shared/loader-page/loader-page";
 import { HelpModal } from "../../../shared/help-modal/help-modal";
 

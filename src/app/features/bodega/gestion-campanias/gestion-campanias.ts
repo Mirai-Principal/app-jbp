@@ -293,6 +293,7 @@ export class GestionCampanias {
   accionesDetalles(campania: Campania) {
     this.campaniaSeleccionada.set(campania);
     this.isDetallesModalOpen.set(true);
+    this.recargarCampaniasManteniendoSeleccion(campania.ID);
   }
 
   closeDetallesModal() {
@@ -337,14 +338,14 @@ export class GestionCampanias {
       if (this.campaniaSeleccionada()?.ID === idCampania) {
         const fresca = res.find(c => c.ID === idCampania);
         if (fresca) {
-          this.campaniaSeleccionada.set(fresca);
+          this.campaniaSeleccionada.set({ ...fresca });
         } else if (!esListaCompleta) {
           this.pesajeCampaniaService.listaCampanias().pipe(catchError(() => of(null))).subscribe(todas => {
             if (!todas) return;
             this.sincronizarCampaniaEnPesaje(todas, true);
             const frescaGlobal = todas.find(c => c.ID === idCampania);
             if (frescaGlobal && this.campaniaSeleccionada()?.ID === idCampania) {
-              this.campaniaSeleccionada.set(frescaGlobal);
+              this.campaniaSeleccionada.set({ ...frescaGlobal });
             }
           });
         }
@@ -384,7 +385,18 @@ export class GestionCampanias {
     }
 
     if (!nuevoEstado) {
-      this.ejecutarCambioIngresaPesaje(campania, false, event);
+      event.source.checked = estadoAnterior;
+      this.alertService.confirm({
+        title: '¿Desactivar campaña del pesaje?',
+        message: `Si la campaña "${campania.NOMBRE}" se está fraccionando actualmente, desactivarla podría detener el proceso físico de pesaje. ¿Deseas continuar?`,
+        type: 'warning',
+        confirmButtonText: 'Sí, desactivar',
+        cancelButtonText: 'Cancelar'
+      }).subscribe(isConfirmed => {
+        if (isConfirmed) {
+          this.ejecutarCambioIngresaPesaje(campania, false, event);
+        }
+      });
       return;
     }
 

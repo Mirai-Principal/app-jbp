@@ -1,8 +1,18 @@
-import { Component, EventEmitter, inject, Output, ViewChild, ElementRef, signal, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Subscription } from 'rxjs';
@@ -12,52 +22,65 @@ import { SweetAlertService } from '../../../../../shared/alert/services/sweet-al
 import { PesajeCampaniaService } from '../../services/pesaje-campania.service';
 import { BodegaService } from '../../../bodega.service';
 import { OfLiberadaPesaje } from '../../../bodega.model';
-import { BarcodeScanner } from '../../../../../shared/barcode-scanner/barcode-scanner';
 
 @Component({
   selector: 'app-agregar-of-modal',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, Modal,
-    BarcodeScanner
+    CommonModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    Modal,
   ],
   templateUrl: './agregar-of-modal.html',
-  styleUrl: './agregar-of-modal.scss'
+  styleUrl: './agregar-of-modal.scss',
 })
 export class AgregarOfModal implements OnChanges, OnDestroy {
   @Input() isOpen = false;
-  @Input() btnText = "Agregar OF";
+  @Input() btnText = 'Agregar OF';
   @Input() codArticulo = '';
   @Input() ofsExistentes: (number | string)[] = [];
   @Output() closeModal = new EventEmitter<void>();
-  @Output() ofAgregada = new EventEmitter<any>();
+  @Output() ofAgregada = new EventEmitter<any[]>();
 
   // DI
   private alertService = inject(SweetAlertService);
   private generarPesajeCampaniaService = inject(PesajeCampaniaService);
   private bodegaService = inject(BodegaService);
 
-  searchNumOf = '';
-  ofDetails = signal<any | null>(null);
-  isLoading = signal(false);
   ofsLiberadas = signal<OfLiberadaPesaje[]>([]);
   isLoadingOfs = signal(false);
-  selectedOfNum = signal<number | null>(null);
-  isScannerOpen = signal(false);
+  isAdding = signal(false);
+  selectedOfNums = signal<number[]>([]);
+
+  ofsDisponibles = computed(() =>
+    this.ofsLiberadas().filter(item => !this.esOfExistente(item.NumOrdenFabricacion))
+  );
+  todasSeleccionadas = computed(
+    () =>
+      this.ofsDisponibles().length > 0 &&
+      this.selectedOfNums().length === this.ofsDisponibles().length
+  );
+  algunasSeleccionadas = computed(
+    () =>
+      this.selectedOfNums().length > 0 &&
+      this.selectedOfNums().length < this.ofsDisponibles().length
+  );
 
   private ofsSub?: Subscription;
-  private buscarOfSub?: Subscription;
-
-  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
+  private agregarSub?: Subscription;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen']) {
       if (this.isOpen) {
         this.onOpen();
       } else {
-        this.isScannerOpen.set(false);
         this.ofsSub?.unsubscribe();
-        this.buscarOfSub?.unsubscribe();
+        this.agregarSub?.unsubscribe();
+        this.selectedOfNums.set([]);
+        this.isAdding.set(false);
       }
       return;
     }
@@ -68,42 +91,38 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
         this.cargarOfsLiberadas(codigo);
       } else {
         this.ofsLiberadas.set([]);
+        this.selectedOfNums.set([]);
       }
     }
   }
 
   ngOnDestroy(): void {
-    this.isScannerOpen.set(false);
     this.ofsSub?.unsubscribe();
-    this.buscarOfSub?.unsubscribe();
+    this.agregarSub?.unsubscribe();
   }
 
-  onOpen() {
-    this.searchNumOf = '';
-    this.ofDetails.set(null);
-    this.selectedOfNum.set(null);
+  onOpen(): void {
     this.ofsLiberadas.set([]);
-    this.isScannerOpen.set(false);
+    this.selectedOfNums.set([]);
+    this.isAdding.set(false);
 
     const codigo = this.codArticulo?.trim();
     if (codigo) {
       this.cargarOfsLiberadas(codigo);
     }
-
-    setTimeout(() => {
-      this.searchInput?.nativeElement?.focus();
-    }, 100);
   }
 
-  cargarOfsLiberadas(codArticulo: string) {
+  cargarOfsLiberadas(codArticulo: string): void {
     const codigo = codArticulo?.trim();
     if (!codigo) return;
 
     this.ofsSub?.unsubscribe();
     this.isLoadingOfs.set(true);
     this.ofsLiberadas.set([]);
+    this.selectedOfNums.set([]);
 
-    this.ofsSub = this.bodegaService.getOfLiberadasPesaje(codigo)
+    this.ofsSub = this.bodegaService
+      .getOfLiberadasPesaje(codigo)
       .pipe(finalize(() => this.isLoadingOfs.set(false)))
       .subscribe({
         next: (res) => {
@@ -115,7 +134,7 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
             'Error',
             `❌ ${err?.error?.message || 'No se pudieron obtener las OFs liberadas'}${err?.error?.error ? '\n' + err.error.error : ''}`
           );
-        }
+        },
       });
   }
 
@@ -123,124 +142,76 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
     return this.ofsExistentes.some(existing => Number(existing) === Number(numOf));
   }
 
-  seleccionarOfLiberada(ofItem: OfLiberadaPesaje) {
-    if (this.esOfExistente(ofItem.NumOrdenFabricacion)) {
-      this.alertService.warning('Aviso', '✅ La orden de fabricacion ya existe en la lista');
-      return;
-    }
-    this.selectedOfNum.set(ofItem.NumOrdenFabricacion);
-    this.searchNumOf = String(ofItem.NumOrdenFabricacion);
-    this.buscarOF();
+  estaSeleccionada(numOf: number): boolean {
+    return this.selectedOfNums().some(n => Number(n) === Number(numOf));
   }
 
-  buscarOF() {
-    if (this.searchNumOf) {
-      this.buscarOfSub?.unsubscribe();
-      this.isLoading.set(true);
-      this.buscarOfSub = this.generarPesajeCampaniaService.buscarOF(Number(this.searchNumOf)).subscribe({
+  toggleSeleccion(ofItem: OfLiberadaPesaje): void {
+    if (this.esOfExistente(ofItem.NumOrdenFabricacion) || this.isAdding()) return;
+
+    const num = Number(ofItem.NumOrdenFabricacion);
+    this.selectedOfNums.update(actuales =>
+      actuales.includes(num) ? actuales.filter(n => n !== num) : [...actuales, num]
+    );
+  }
+
+  toggleSeleccionarTodas(checked: boolean): void {
+    if (this.isAdding()) return;
+    if (checked) {
+      this.selectedOfNums.set(this.ofsDisponibles().map(item => Number(item.NumOrdenFabricacion)));
+    } else {
+      this.selectedOfNums.set([]);
+    }
+  }
+
+  agregarOFs(): void {
+    const seleccionadas = this.selectedOfNums();
+    if (seleccionadas.length === 0 || this.isAdding()) return;
+
+    this.agregarSub?.unsubscribe();
+    this.isAdding.set(true);
+
+    this.agregarSub = this.generarPesajeCampaniaService
+      .buscarOF(seleccionadas)
+      .pipe(finalize(() => this.isAdding.set(false)))
+      .subscribe({
         next: (res) => {
-          if (res.length === 0) {
-            this.alertService.warning('Aviso', 'No se encontro la orden de fabricacion');
-            this.isLoading.set(false);
-            this.searchNumOf = '';
-            return;
+          const lista = Array.isArray(res) ? res : [];
+
+          for (const data of lista) {
+            if (data?.FechaFabricacion) {
+              data.FechaFabricacion = data.FechaFabricacion.split('T')[0];
+            }
+            if (data?.FechaFinalizacion) {
+              data.FechaFinalizacion = data.FechaFinalizacion.split('T')[0];
+            }
+            if (data?.FechaInicio) {
+              data.FechaInicio = data.FechaInicio.split('T')[0];
+            }
           }
 
-          let ofData = res[0];
-          //obtener solo la fecha
-          if (ofData?.FechaFabricacion) {
-            ofData.FechaFabricacion = ofData.FechaFabricacion.split('T')[0];
-          }
-          if (ofData?.FechaFinalizacion) {
-            ofData.FechaFinalizacion = ofData.FechaFinalizacion.split('T')[0];
-          }
-          if (ofData?.FechaInicio) {
-            ofData.FechaInicio = ofData.FechaInicio.split('T')[0];
+          const devueltas = new Set(lista.map(item => Number(item?.DocNum)));
+          const noEncontradas = seleccionadas.filter(num => !devueltas.has(num));
+
+          if (noEncontradas.length > 0) {
+            this.alertService.warning(
+              'Aviso',
+              `No se pudo obtener el detalle de las siguientes OFs: ${noEncontradas.join(', ')}`
+            );
           }
 
-          this.ofDetails.set(ofData);
-          this.isLoading.set(false);
+          if (lista.length > 0) {
+            this.selectedOfNums.set([]);
+            this.ofAgregada.emit(lista);
+          }
         },
         error: (err) => {
+          console.error('Error al obtener OFs seleccionadas:', err);
           this.alertService.error(
             'Error',
-            `❌ ${err?.error?.message || 'Error al buscar la OF'}${err?.error?.error ? '\n' + err.error.error : ''}`
+            `❌ ${err?.error?.message || 'Error al obtener las OFs seleccionadas'}${err?.error?.error ? '\n' + err.error.error : ''}`
           );
-          console.error('Error al buscar OF:', err);
-          this.isLoading.set(false);
-        }
+        },
       });
-    }
-  }
-
-  onPaste() {
-    setTimeout(() => {
-      this.buscarOF();
-    }, 10);
-  }
-
-  abrirEscanerOf() {
-    this.isScannerOpen.set(true);
-  }
-
-  cerrarEscanerOf() {
-    this.isScannerOpen.set(false);
-  }
-
-  onOfEscaneada(valor: string) {
-    this.cerrarEscanerOf();
-    const numOf = this.extraerNumeroOf(valor);
-    if (!numOf) {
-      this.alertService.warning('Aviso', 'El código escaneado no contiene un número de OF válido.');
-      return;
-    }
-
-    if (this.esOfExistente(Number(numOf))) {
-      this.alertService.warning('Aviso', '✅ La orden de fabricacion ya existe en la lista');
-      return;
-    }
-
-    this.searchNumOf = numOf;
-    this.selectedOfNum.set(Number(numOf));
-    this.buscarOF();
-  }
-
-  private extraerNumeroOf(valor: string): string {
-    const limpio = (valor || '').trim();
-    if (!limpio) return '';
-
-    if (/^https?:\/\//i.test(limpio)) {
-      try {
-        const url = new URL(limpio);
-        const param =
-          url.searchParams.get('of') ||
-          url.searchParams.get('OF') ||
-          url.searchParams.get('nroOf') ||
-          url.searchParams.get('docNum') ||
-          url.searchParams.get('DocNum');
-        if (param?.trim()) {
-          const soloDigitos = param.trim().match(/\d+/);
-          if (soloDigitos) return soloDigitos[0];
-        }
-      } catch {
-        // Ignorar URL inválida y continuar con extracción directa
-      }
-    }
-
-    if (/^\d+$/.test(limpio)) {
-      return limpio;
-    }
-
-    const match = limpio.match(/\d+/);
-    return match ? match[0] : '';
-  }
-
-  agregarOF() {
-    if (this.ofDetails()) {
-      this.ofAgregada.emit(this.ofDetails());
-      this.searchNumOf = '';
-      this.ofDetails.set(null);
-      this.selectedOfNum.set(null);
-    }
   }
 }

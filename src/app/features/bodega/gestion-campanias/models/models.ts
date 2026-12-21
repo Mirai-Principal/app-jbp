@@ -16,6 +16,7 @@ export interface Campania {
 export interface CampaniaDetalles {
     NRO_OF: string;
     ID_ST: number;
+    DOC_NUM_ST?: number;
     LOTE?: string;
     FECHA_INICIO?: string | null;
     FECHA_FINALIZACION?: string | null;
