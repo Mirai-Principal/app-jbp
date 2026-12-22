@@ -122,7 +122,7 @@ export class AgregarOfModal implements OnChanges, OnDestroy {
     this.selectedOfNums.set([]);
 
     this.ofsSub = this.bodegaService
-      .getOfLiberadasPesaje(codigo)
+      .getOfLiberadas(codigo)
       .pipe(finalize(() => this.isLoadingOfs.set(false)))
       .subscribe({
         next: (res) => {

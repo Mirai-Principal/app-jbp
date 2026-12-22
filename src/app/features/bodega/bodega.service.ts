@@ -12,8 +12,8 @@ export class BodegaService {
   private getUrlEndpointService = inject(GetUrlEndpointService);
   private http = inject(HttpClient)
 
-  getOfLiberadasPesaje(codArticulo: string): Observable<OfLiberadaPesaje[]> {
-    const url = `${this.getUrlEndpointService.backend_api}/of/getOfLiberadasPesaje/${encodeURIComponent(codArticulo)}`;
+  getOfLiberadas(codArticulo: string): Observable<OfLiberadaPesaje[]> {
+    const url = `${this.getUrlEndpointService.backend_api}/of/getOfLiberadas/${encodeURIComponent(codArticulo)}`;
     return this.http.get<OfLiberadaPesaje[]>(url);
   }
   reporteFraccionamientoPesaje(OF: string | number): Observable<ReporteFraccionamientoPesajeItem[]> {
