@@ -28,7 +28,9 @@
                                 <strong>OFs liberadas</strong> del artículo seleccionado (o usar <strong>"Seleccionar
                                     todas"</strong> cuando haya varias disponibles) y agregarlas al mismo tiempo.
                                 Las OFs ya agregadas aparecerán deshabilitadas para evitar duplicados.</li>
-                            <li>Haz clic en <strong>"Guardar Campaña"</strong> para registrarla.</li>
+                            <li>Haz clic en <strong>"Guardar Campaña"</strong> para registrarla. El nombre de la
+                                campaña incluirá automáticamente la fecha de creación (formato
+                                <code>NOMBRE - ddMMyyyy</code>) para facilitar su identificación.</li>
                         </ol>
 
                         <h4>Búsqueda y Filtros</h4>
@@ -54,9 +56,17 @@
                             <li><strong>Detalles de la Campaña:</strong> En la tabla principal, haz clic en el icono del
                                 ojo (<mat-icon
                                     style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">visibility</mat-icon>)
-                                para ver la información de la campaña y sus Órdenes de Fabricación asociadas. Allí podrás
-                                editar la <strong>descripción y el rango de fechas</strong> (el artículo no se modifica),
-                                agregar o eliminar OFs asociadas, o eliminar la campaña.</li>
+                                para ver el estado actualizado de la campaña y sus Órdenes de Fabricación asociadas
+                                (incluyendo <em>ST</em>, <em>Estado Pesaje</em> y <em>Cierre Pesaje</em>) consultados
+                                desde el servidor. Allí podrás editar la <strong>descripción y el rango de
+                                    fechas</strong> (el artículo no se modifica), agregar o eliminar OFs asociadas, o
+                                eliminar la campaña.</li>
+                            <li><strong>Reporte de Fraccionamiento:</strong> Dentro de los detalles de una campaña
+                                <strong>finalizada</strong>, cada OF con <strong>Estado Pesaje FINALIZADO</strong>
+                                mostrará el icono de reporte (<mat-icon
+                                    style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">assignment</mat-icon>).
+                                Al pulsarlo, se abrirá el <strong>Reporte de Fraccionamiento Pesaje</strong> con esa OF
+                                precargada para consultar su detalle.</li>
                             <li><strong>Campañas y OFs finalizadas:</strong> Si la campaña tiene alguna OF
                                 <strong>fraccionada o con pesaje finalizado y fecha de cierre</strong>,
                                 <strong>no</strong> se puede eliminar la campaña (ni esa OF). Si <strong>todas</strong>
