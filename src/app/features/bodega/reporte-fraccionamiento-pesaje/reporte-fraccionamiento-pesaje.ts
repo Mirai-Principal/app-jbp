@@ -30,6 +30,7 @@ import * as XLSX from 'xlsx';
 import { SweetAlertService } from '../../../shared/alert/services/sweet-alert.service';
 import { BarcodeScanner } from '../../../shared/barcode-scanner/barcode-scanner';
 import { Header } from '../../../shared/header/header';
+import { HelpModal } from '../../../shared/help-modal/help-modal';
 import { Table, TableColumn } from '../../../shared/table/table';
 import { ReporteFraccionamientoPesajeItem } from '../bodega.model';
 import { BodegaService } from '../bodega.service';
@@ -49,6 +50,7 @@ import { BodegaService } from '../bodega.service';
     MatProgressSpinnerModule,
     MatTooltipModule,
     Header,
+    HelpModal,
     Table,
     BarcodeScanner,
   ],

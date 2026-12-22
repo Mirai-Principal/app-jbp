@@ -34,6 +34,12 @@ mat-card {
     }
 }
 
+.ayuda {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 16px 2px;
+}
+
 .search-bar {
     display: flex;
     align-items: center;
@@ -249,6 +255,10 @@ mat-card {
 }
 
 @media (max-width: 768px) {
+    .ayuda {
+        padding: 4px 12px 2px;
+    }
+
     .search-bar {
         padding: 12px;
         gap: 8px;

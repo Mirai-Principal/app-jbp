@@ -2,6 +2,56 @@
 
 <div class="container">
     <mat-card>
+        <div header-actions class="ayuda">
+            <app-help-modal buttonText="¿Cómo usar?" icon="help_outline">
+                <h3>Reporte de Fraccionamiento Pesaje</h3>
+                <p>Esta pantalla te permite consultar el detalle de las transferencias de
+                    <strong>Picking</strong> y <strong>Fraccionamiento</strong> registradas para una Orden de
+                    Fabricación (OF).</p>
+
+                <h4>Búsqueda de OF</h4>
+                <ul>
+                    <li><strong>Solo números:</strong> El buscador acepta únicamente dígitos numéricos.</li>
+                    <li><strong>Búsqueda dinámica:</strong> Al escribir al menos <strong>3 dígitos</strong>, la
+                        búsqueda se ejecuta automáticamente tras una breve espera. Si continúas escribiendo, la
+                        consulta anterior se cancela de inmediato para evitar resultados desactualizados.</li>
+                    <li><strong>Búsqueda inmediata:</strong> Presiona <strong>Enter</strong> o pulsa el icono de
+                        escáner (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">qr_code_scanner</mat-icon>)
+                        para leer un código QR o de barras con la cámara y consultar sin esperar el retardo.</li>
+                    <li><strong>Limpiar búsqueda:</strong> Usa el icono <strong>×</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">clear</mat-icon>)
+                        para borrar el número de OF y reiniciar la vista.</li>
+                    <li><strong>Acceso directo desde Campañas:</strong> Al abrir este reporte desde el icono de
+                        reporte (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">assignment</mat-icon>)
+                        en <em>Gestión de Campañas</em>, la URL incluirá el parámetro <code>?of=...</code> y la
+                        consulta se cargará automáticamente.</li>
+                </ul>
+
+                <h4>Resumen y Filtros</h4>
+                <ul>
+                    <li><strong>Indicadores de resumen:</strong> Muestran la <em>OF Consultada</em>, el total de
+                        <em>Registros</em>, los <em>Componentes Únicos</em> y el <em>Total Cant. Fraccionada</em>;
+                        estos valores se recalculan automáticamente según los filtros activos.</li>
+                    <li><strong>Filtro de texto:</strong> Permite filtrar los resultados mostrados por código de
+                        artículo, componente, lote, número de transferencia o ubicaciones.</li>
+                    <li><strong>Tipo de transferencia:</strong> Usa los chips (<em>Todos</em>, <em>Picking</em>,
+                        <em>Fraccionamiento</em>, etc.) para segmentar la tabla por tipo de movimiento.</li>
+                </ul>
+
+                <h4>Exportación</h4>
+                <ul>
+                    <li><strong>Excel y PDF:</strong> Cuando hay resultados visibles, puedes descargar el reporte
+                        usando los botones <strong>Excel</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">table_view</mat-icon>)
+                        o <strong>PDF</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">picture_as_pdf</mat-icon>).
+                        Ambos archivos respetan los filtros aplicados actualmente en la tabla.</li>
+                </ul>
+            </app-help-modal>
+        </div>
+
         <mat-card-content>
             <form class="search-bar" [formGroup]="searchForm" (ngSubmit)="buscarReporte()">
                 <mat-form-field appearance="outline" class="of-field">
