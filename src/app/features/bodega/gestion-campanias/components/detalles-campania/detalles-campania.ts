@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, inject, OnInit, OnChanges, SimpleChanges, signal, computed } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule, DatePipe, formatDate } from '@angular/common';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -48,6 +49,7 @@ export class DetallesCampania implements OnInit, OnChanges {
   private alertService = inject(SweetAlertService);
   private fb = inject(FormBuilder);
   private datePipe = inject(DatePipe);
+  private router = inject(Router);
 
   detalles = signal<any[]>([]);
   codArticuloCampania = signal<string>('');
@@ -190,6 +192,19 @@ export class DetallesCampania implements OnInit, OnChanges {
     if (this.esOfFinalizada(ofItem)) return true;
     const estadoPesaje = (ofItem?.ESTADO_PESAJE || '').trim().toUpperCase();
     return estadoPesaje !== '' && estadoPesaje !== 'PENDIENTE';
+  }
+
+  puedeVerReporteFraccionamiento(ofItem: any): boolean {
+    const estadoPesaje = (ofItem?.ESTADO_PESAJE || '').trim().toUpperCase();
+    return this.isFinalizada() && estadoPesaje === 'FINALIZADO' && Boolean(ofItem?.NRO_OF);
+  }
+
+  verReporteFraccionamiento(nroOf: string | number): void {
+    const of = String(nroOf ?? '').trim();
+    if (!of) return;
+    this.router.navigate(['/reporte-fraccionamiento-pesaje'], {
+      queryParams: { of },
+    });
   }
 
   formatearFecha(fecha?: string | null): string {

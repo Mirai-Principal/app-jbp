@@ -1,0 +1,208 @@
+<app-header title="Reporte de Fraccionamiento Pesaje" icon="assignment" />
+
+<div class="container">
+    <mat-card>
+        <mat-card-content>
+            <form class="search-bar" [formGroup]="searchForm" (ngSubmit)="buscarReporte()">
+                <mat-form-field appearance="outline" class="of-field">
+                    <mat-label>Buscar por número de OF</mat-label>
+                    @if (isSearching()) {
+                    <mat-progress-spinner matPrefix mode="indeterminate" diameter="20" strokeWidth="3"></mat-progress-spinner>
+                    } @else {
+                    <mat-icon matPrefix>search</mat-icon>
+                    }
+                    <input
+                        matInput
+                        formControlName="of"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="Escribe al menos 3 dígitos (ej. 30030327)"
+                        autocomplete="off"
+                        (keydown)="onOfKeydown($event)"
+                        (input)="onOfInput($event)" />
+                    <div matSuffix class="search-suffix-actions">
+                        @if (ofControl.value) {
+                        <button
+                            mat-icon-button
+                            type="button"
+                            (click)="limpiarBusqueda()"
+                            matTooltip="Limpiar búsqueda"
+                            aria-label="Limpiar búsqueda">
+                            <mat-icon>clear</mat-icon>
+                        </button>
+                        }
+                        <button
+                            mat-icon-button
+                            type="button"
+                            class="btn-scan"
+                            (click)="abrirEscaner()"
+                            matTooltip="Escanear código QR o de barras"
+                            aria-label="Escanear código QR o de barras">
+                            <mat-icon>qr_code_scanner</mat-icon>
+                        </button>
+                    </div>
+                </mat-form-field>
+
+                @if (datosFiltrados().length > 0) {
+                <div class="export-actions">
+                    <button
+                        mat-flat-button
+                        type="button"
+                        class="btn-excel"
+                        (click)="exportarExcel()"
+                        matTooltip="Exportar tabla a Excel">
+                        <mat-icon>table_view</mat-icon>
+                        Excel
+                    </button>
+                    <button
+                        mat-flat-button
+                        type="button"
+                        class="btn-pdf"
+                        (click)="exportarPdf()"
+                        matTooltip="Exportar tabla a PDF">
+                        <mat-icon>picture_as_pdf</mat-icon>
+                        PDF
+                    </button>
+                </div>
+                }
+            </form>
+
+            <ng-template #cellTemplate let-column="column" let-element="element">
+                @switch (column.columnDef) {
+                    @case ('Fecha') {
+                    <span>{{ formatFecha(element.Fecha) }}</span>
+                    }
+                    @case ('DOC_NUM_OF') {
+                    <span class="code-text">{{ element.DOC_NUM_OF }}</span>
+                    }
+                    @case ('NumTransferencia') {
+                    <span class="code-text">{{ element.NumTransferencia }}</span>
+                    }
+                    @case ('COD_ARTICULO') {
+                    <span class="code-text">{{ element.COD_ARTICULO }}</span>
+                    }
+                    @case ('Componente') {
+                    <span class="componente-text">{{ element.Componente }}</span>
+                    }
+                    @case ('LoteComponente') {
+                    <span class="lote-badge">{{ element.LoteComponente }}</span>
+                    }
+                    @case ('CANT_FRACCIONADA') {
+                    <span class="cantidad-value">{{ formatCantidad(element.CANT_FRACCIONADA) }}</span>
+                    }
+                    @case ('TIPO_TRANSFERENCIA') {
+                    <span class="tipo-badge" [ngClass]="getTipoBadgeClass(element.TIPO_TRANSFERENCIA)">
+                        {{ element.TIPO_TRANSFERENCIA || '-' }}
+                    </span>
+                    }
+                    @case ('UBICACION_DESDE') {
+                    <span class="ubicacion-tag">{{ element.UBICACION_DESDE || '-' }}</span>
+                    }
+                    @case ('UBICACION_HASTA') {
+                    <span class="ubicacion-tag">{{ element.UBICACION_HASTA || '-' }}</span>
+                    }
+                    @default {
+                    <span>{{ element[column.columnDef] ?? '-' }}</span>
+                    }
+                }
+            </ng-template>
+
+            @if (busquedaRealizada() && registros().length > 0) {
+            <div class="summary-bar">
+                <div class="summary-item">
+                    <span class="summary-label">OF Consultada</span>
+                    <span class="summary-value">{{ ofConsultada() }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Registros</span>
+                    <span class="summary-value">{{ datosFiltrados().length }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Componentes Únicos</span>
+                    <span class="summary-value">{{ componentesUnicos() }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Cant. Fraccionada</span>
+                    <span class="summary-value">{{ formatCantidad(totalCantidadFraccionada()) }}</span>
+                </div>
+            </div>
+
+            <div class="filters-bar">
+                <mat-form-field appearance="outline" class="filter-field">
+                    <mat-label>Filtrar resultados</mat-label>
+                    <mat-icon matPrefix>filter_list</mat-icon>
+                    <input
+                        matInput
+                        [formControl]="filtroTextoControl"
+                        placeholder="Componente, código, lote, transferencia o ubicación..." />
+                    @if (filtroTextoControl.value) {
+                    <button
+                        mat-icon-button
+                        matSuffix
+                        type="button"
+                        (click)="filtroTextoControl.setValue('')"
+                        aria-label="Limpiar filtro">
+                        <mat-icon>clear</mat-icon>
+                    </button>
+                    }
+                </mat-form-field>
+
+                @if (tiposTransferencia().length > 0) {
+                <div class="tipo-chips-wrapper">
+                    <mat-chip-listbox
+                        aria-label="Filtrar por tipo de transferencia"
+                        [value]="tipoSeleccionado()"
+                        (change)="onTipoChipChange($event)">
+                        <mat-chip-option value="TODOS">Todos</mat-chip-option>
+                        @for (tipo of tiposTransferencia(); track tipo) {
+                        <mat-chip-option [value]="tipo">{{ tipo }}</mat-chip-option>
+                        }
+                    </mat-chip-listbox>
+                </div>
+                }
+            </div>
+
+            <div class="table-container">
+                <app-table
+                    [data]="datosFiltrados()"
+                    [columns]="columns"
+                    [displayedColumns]="displayedColumns"
+                    [showPaginator]="true"
+                    [pageSizeOptions]="[10, 25, 50]"
+                    [cellTemplate]="cellTemplate" />
+            </div>
+            } @else if (isSearching()) {
+            <div class="empty-state">
+                <mat-progress-spinner mode="indeterminate" diameter="36" strokeWidth="3"></mat-progress-spinner>
+                <h3>Buscando...</h3>
+                <p>Buscando registros para la OF <strong>{{ ofControl.value }}</strong>...</p>
+            </div>
+            } @else if (busquedaRealizada()) {
+            <div class="empty-state">
+                <mat-icon>search_off</mat-icon>
+                <h3>Sin resultados</h3>
+                <p>No se encontraron registros de fraccionamiento para la OF <strong>{{ ofConsultada() }}</strong>.</p>
+            </div>
+            } @else if (ofControl.value.length > 0 && ofControl.value.length < 3) {
+            <div class="empty-state">
+                <mat-icon>dialpad</mat-icon>
+                <h3>Sigue escribiendo</h3>
+                <p>Ingresa al menos 3 dígitos numéricos para iniciar la búsqueda.</p>
+            </div>
+            } @else {
+            <div class="empty-state">
+                <mat-icon>assignment</mat-icon>
+                <h3>Consulta de Fraccionamiento Pesaje</h3>
+                <p>Escribe al menos 3 dígitos del número de OF o escanéalo para visualizar el reporte automáticamente.</p>
+            </div>
+            }
+        </mat-card-content>
+    </mat-card>
+</div>
+
+<app-barcode-scanner
+    [isOpen]="scannerOpen()"
+    title="Escanear Orden de Fabricación"
+    subtitle="Apunta la cámara al código QR o de barras de la OF"
+    (scanned)="onCodigoEscaneado($event)"
+    (closed)="cerrarEscaner()" />

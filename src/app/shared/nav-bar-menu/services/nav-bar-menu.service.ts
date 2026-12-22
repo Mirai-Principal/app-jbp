@@ -60,6 +60,7 @@ export class NavbarMenuService {
                 children: [
                     { name: 'Generar QR de Ubicaciones', icon: 'qr_code', url: '/generar-qr-ubicaciones' },
                     { name: 'Gestionar Campañas Pesaje', icon: 'scale', url: '/gestion-campanias' },
+                    { name: 'Reporte Fraccionamiento Pesaje', icon: 'assignment', url: '/reporte-fraccionamiento-pesaje' },
                 ],
                 visible: modulos.Bodega
             },
