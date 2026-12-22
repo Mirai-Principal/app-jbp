@@ -79,9 +79,12 @@
                 [disabled]="selectedOfNums().length === 0 || isAdding()">
                 @if (isAdding()) {
                 <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
-                <span>Agregando...</span>
                 } @else {
                 <mat-icon>add_circle_outline</mat-icon>
+                }
+                @if (isAdding()) {
+                <span>Agregando...</span>
+                } @else {
                 <span>{{ btnText }}@if (selectedOfNums().length > 1) { ({{ selectedOfNums().length }})}</span>
                 }
             </button>

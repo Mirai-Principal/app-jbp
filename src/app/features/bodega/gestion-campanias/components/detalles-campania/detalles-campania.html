@@ -104,6 +104,13 @@
             <ng-template #customCell let-column="column" let-element="element">
                 @if (column.columnDef === 'Acciones') {
                 <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                    @if (puedeVerReporteFraccionamiento(element)) {
+                    <button mat-icon-button color="primary" (click)="verReporteFraccionamiento(element.NRO_OF)"
+                        aria-label="Ver reporte de fraccionamiento"
+                        title="Ver reporte de fraccionamiento">
+                        <mat-icon>assignment</mat-icon>
+                    </button>
+                    }
                     <button mat-icon-button color="warn" (click)="eliminarOf(element.NRO_OF)" aria-label="Eliminar OF"
                         [disabled]="isFinalizada() || isEnPesaje() || esOfConPesaje(element)"
                         [title]="getEliminarOfTitle(element)">

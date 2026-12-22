@@ -20,6 +20,7 @@ import { ConsultaLote } from './features/bodega/consulta-lote/consulta-lote';
 import { GestionarParticipantes } from './features/ventas/gestionar-participantes/gestionar-participantes';
 import { GenerarPesajeCampania } from './features/bodega/gestion-campanias/components/generar-pesaje-campania/generar-pesaje-campania';
 import { GestionCampanias } from './features/bodega/gestion-campanias/gestion-campanias';
+import { ReporteFraccionamientoPesaje } from './features/bodega/reporte-fraccionamiento-pesaje/reporte-fraccionamiento-pesaje';
 import { Unauthorized } from './features/unauthorized/unauthorized';
 import { Usuarios } from './features/sap/usuarios/usuarios';
 import { UnlockUser } from './features/sap/unlock-user/unlock-user';
@@ -48,6 +49,7 @@ export const routes: Routes = [
     { path: 'envio-retenciones', component: EnvioRetenciones, title: 'Envio de Retenciones', canActivate: [AuthGuard] },
     { path: 'generar-pesaje-campania', component: GenerarPesajeCampania, title: 'Generar Pesaje Campaña', canActivate: [AuthGuard] },
     { path: 'gestion-campanias', component: GestionCampanias, title: 'Gestión de Campañas', canActivate: [AuthGuard] },
+    { path: 'reporte-fraccionamiento-pesaje', component: ReporteFraccionamientoPesaje, title: 'Reporte de Fraccionamiento Pesaje', canActivate: [AuthGuard] },
     { path: 'sap/usuarios', component: Usuarios, title: 'Usuarios SAP', canActivate: [AuthGuard] },
     { path: 'sap/desbloquear-usuario', component: UnlockUser, title: 'Desbloquear Usuario SAP', canActivate: [AuthGuard] },
     { path: 'lista-de-materiales', component: ListaMateriales, title: 'Lista de Materiales', canActivate: [AuthGuard] },
