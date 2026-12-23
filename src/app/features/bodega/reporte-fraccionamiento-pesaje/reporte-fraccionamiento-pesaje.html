@@ -93,8 +93,20 @@
                     </div>
                 </mat-form-field>
 
-                @if (datosFiltrados().length > 0) {
+                @if (busquedaRealizada() || ofControl.value.length >= 3) {
                 <div class="export-actions">
+                    <button
+                        mat-stroked-button
+                        color="primary"
+                        type="button"
+                        class="btn-refresh"
+                        [disabled]="isSearching()"
+                        (click)="actualizarTabla()"
+                        matTooltip="Actualizar datos de la tabla">
+                        <mat-icon>refresh</mat-icon>
+                        Actualizar
+                    </button>
+                    @if (datosFiltrados().length > 0) {
                     <button
                         mat-flat-button
                         type="button"
@@ -113,6 +125,7 @@
                         <mat-icon>picture_as_pdf</mat-icon>
                         PDF
                     </button>
+                    }
                 </div>
                 }
             </form>
