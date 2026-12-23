@@ -194,11 +194,6 @@ export class DetallesCampania implements OnInit, OnChanges {
     return estadoPesaje !== '' && estadoPesaje !== 'PENDIENTE';
   }
 
-  puedeVerReporteFraccionamiento(ofItem: any): boolean {
-    const estadoPesaje = (ofItem?.ESTADO_PESAJE || '').trim().toUpperCase();
-    return this.isFinalizada() && estadoPesaje === 'FINALIZADO' && Boolean(ofItem?.NRO_OF);
-  }
-
   verReporteFraccionamiento(nroOf: string | number): void {
     const of = String(nroOf ?? '').trim();
     if (!of) return;

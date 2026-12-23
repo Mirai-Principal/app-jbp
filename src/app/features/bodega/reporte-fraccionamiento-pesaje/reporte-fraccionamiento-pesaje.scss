@@ -73,6 +73,15 @@ mat-card {
     }
 }
 
+.btn-refresh {
+    background-color: $white !important;
+    white-space: nowrap;
+
+    &:disabled {
+        opacity: 0.6;
+    }
+}
+
 .btn-excel {
     background-color: #217346 !important;
     color: $white !important;

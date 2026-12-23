@@ -85,7 +85,7 @@ export class ReporteFraccionamientoPesaje {
     { columnDef: 'COD_ARTICULO', header: 'Cód. Artículo' },
     { columnDef: 'Componente', header: 'Componente' },
     { columnDef: 'LoteComponente', header: 'Lote Componente' },
-    { columnDef: 'CANT_FRACCIONADA', header: 'Cant. Fraccionada' },
+    { columnDef: 'CANT_FRACCIONADA', header: 'Cantidad' },
     { columnDef: 'TIPO_TRANSFERENCIA', header: 'Tipo Transferencia' },
     { columnDef: 'UBICACION_DESDE', header: 'Ubicación Desde' },
     { columnDef: 'UBICACION_HASTA', header: 'Ubicación Hasta' },
@@ -265,6 +265,16 @@ export class ReporteFraccionamientoPesaje {
 
   buscarReporte(): void {
     const of = this.ofControl.value.replace(/\D/g, '');
+    if (of.length >= 3) {
+      this.immediateSearch$.next(of);
+    }
+  }
+
+  actualizarTabla(): void {
+    if (this.isSearching()) {
+      return;
+    }
+    const of = (this.ofControl.value || this.ofConsultada()).replace(/\D/g, '');
     if (of.length >= 3) {
       this.immediateSearch$.next(of);
     }
