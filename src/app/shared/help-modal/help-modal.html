@@ -1,4 +1,8 @@
-<button mat-button type="button" (click)="openModal()">
+<button
+    type="button"
+    class="help-floating-btn"
+    (click)="openModal()"
+    [attr.aria-label]="buttonText">
     <mat-icon>{{ icon }}</mat-icon>
     <span>{{ buttonText }}</span>
 </button>

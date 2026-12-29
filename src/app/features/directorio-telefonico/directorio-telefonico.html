@@ -13,18 +13,20 @@
                     aria-label="Buscar en directorio telefónico">
                 <mat-icon matSuffix *ngIf="txtSearch.value" class="clear-icon" (click)="clearSearch()">clear</mat-icon>
             </mat-form-field>
-            <button mat-flat-button color="accent" class="export-button new-contact" (click)="openContactoDialog()" *ngIf="hasTicsAccess">
-                <mat-icon>person_add</mat-icon>
-                Nuevo Contacto
-            </button>
-            <button mat-flat-button color="primary" class="export-button export-excel" (click)="exportToExcel()">
-                <mat-icon>table_view</mat-icon>
-                Excel
-            </button>
-            <button mat-flat-button color="warn" class="export-button export-pdf" (click)="exportToPDF()">
-                <mat-icon>picture_as_pdf</mat-icon>
-                PDF
-            </button>
+            <div class="export-actions">
+                <button mat-flat-button color="primary" type="button" class="btn-nuevo" (click)="openContactoDialog()" *ngIf="hasTicsAccess">
+                    <mat-icon>person_add</mat-icon>
+                    Nuevo Contacto
+                </button>
+                <button mat-flat-button type="button" class="btn-excel" (click)="exportToExcel()">
+                    <mat-icon>table_view</mat-icon>
+                    Excel
+                </button>
+                <button mat-flat-button type="button" class="btn-pdf" (click)="exportToPDF()">
+                    <mat-icon>picture_as_pdf</mat-icon>
+                    PDF
+                </button>
+            </div>
         </div>
         <div class="table-container">
             

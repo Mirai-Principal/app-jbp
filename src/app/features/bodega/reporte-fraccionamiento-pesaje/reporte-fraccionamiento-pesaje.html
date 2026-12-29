@@ -2,8 +2,7 @@
 
 <div class="container">
     <mat-card>
-        <div header-actions class="ayuda">
-            <app-help-modal buttonText="¿Cómo usar?" icon="help_outline">
+        <app-help-modal buttonText="¿Cómo usar?" icon="help_outline">
                 <h3>Reporte de Fraccionamiento Pesaje</h3>
                 <p>Esta pantalla te permite consultar el detalle de las transferencias de
                     <strong>Picking</strong> y <strong>Fraccionamiento</strong> registradas para una Orden de
@@ -50,7 +49,6 @@
                         Ambos archivos respetan los filtros aplicados actualmente en la tabla.</li>
                 </ul>
             </app-help-modal>
-        </div>
 
         <mat-card-content>
             <form class="search-bar" [formGroup]="searchForm" (ngSubmit)="buscarReporte()">

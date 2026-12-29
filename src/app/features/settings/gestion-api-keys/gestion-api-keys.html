@@ -1,6 +1,63 @@
 <app-header title="Gestión de API Keys" icon="vpn_key" />
 <div class="container">
     <mat-card>
+        <app-help-modal buttonText="¿Cómo usar?" icon="help_outline">
+                <h3>Gestión de API Keys</h3>
+                <p>Esta pantalla te permite crear, consultar, validar, revocar y administrar las
+                    <strong>API Keys</strong> utilizadas por aplicaciones y servicios externos.</p>
+
+                <h4>Búsqueda y Filtros</h4>
+                <ul>
+                    <li><strong>Buscador:</strong> Filtra la lista en tiempo real por nombre, prefijo de clave,
+                        ambiente o usuario creador.</li>
+                    <li><strong>Filtro por ambiente:</strong> Usa los chips de ambiente (<em>Todos</em>, etc.) para
+                        ver únicamente las llaves de un entorno específico.</li>
+                    <li><strong>Contadores y Recarga:</strong> En la parte derecha se muestran el total de llaves, las
+                        <em>Activas</em> y las <em>Inactivas</em>. Pulsa <strong>Recargar</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">refresh</mat-icon>)
+                        para actualizar los datos desde el servidor.</li>
+                </ul>
+
+                <h4>Crear y Editar API Keys</h4>
+                <ul>
+                    <li><strong>Nueva API Key</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">add</mat-icon>):
+                        Permite registrar una nueva llave indicando <em>Nombre</em>, <em>Descripción</em> (opcional),
+                        <em>Ambiente</em> y <em>Fecha de expiración</em> (opcional; déjala vacía si no debe expirar).</li>
+                    <li><strong>Copia única de la clave:</strong> Al generarse una nueva API Key, la clave completa se
+                        muestra <strong>una sola vez</strong>. Cópiala y guárdala en un lugar seguro antes de cerrar la
+                        ventana; si se pierde, deberás generar una nueva.</li>
+                    <li><strong>Editar</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">edit</mat-icon>):
+                        Actualiza los metadatos de la llave (nombre, descripción, ambiente o expiración) sin modificar
+                        la clave existente.</li>
+                </ul>
+
+                <h4>Estados y Acciones de Seguridad</h4>
+                <ul>
+                    <li><strong>Estados:</strong> Cada llave puede estar <em>Activa</em>, <em>Expirada</em> (superó su
+                        fecha límite) o <em>Revocada</em> (deshabilitada manualmente; al pasar el cursor sobre el estado
+                        se muestra el motivo si fue registrado).</li>
+                    <li><strong>Revocar</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">block</mat-icon>):
+                        Deshabilita la API Key de inmediato (puedes indicar un motivo opcional). Podrás reactivarla más
+                        adelante si lo necesitas.</li>
+                    <li><strong>Reactivar</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">restore</mat-icon>):
+                        Vuelve a habilitar una API Key que se encontraba inactiva o revocada.</li>
+                    <li><strong>Eliminar</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">delete</mat-icon>):
+                        Elimina de forma permanente el registro de la API Key.</li>
+                </ul>
+
+                <h4>Probar / Validar API Key</h4>
+                <ul>
+                    <li><strong>Probar API Key</strong> (<mat-icon
+                            style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">verified_user</mat-icon>):
+                        Abre una ventana para pegar una API Key y comprobar si se encuentra activa, vigente y,
+                        opcionalmente, si pertenece a un ambiente específico.</li>
+                </ul>
+            </app-help-modal>
         <mat-card-content>
             <app-lista-api-keys />
         </mat-card-content>

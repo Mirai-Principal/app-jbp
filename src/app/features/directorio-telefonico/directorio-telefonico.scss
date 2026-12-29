@@ -281,11 +281,35 @@ mat-card {
         }
     }
 
-    .export-button {
-        height: 56px;
-        border-radius: 8px;
-        font-weight: 500;
-        letter-spacing: 0.5px;
+    .export-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-nuevo {
+        white-space: nowrap;
+    }
+
+    .btn-excel {
+        background-color: #217346 !important;
+        color: $white !important;
+        white-space: nowrap;
+
+        &:disabled {
+            opacity: 0.6;
+        }
+    }
+
+    .btn-pdf {
+        background-color: #c62828 !important;
+        color: $white !important;
+        white-space: nowrap;
+
+        &:disabled {
+            opacity: 0.6;
+        }
     }
 
     // Responsive adjustments
@@ -315,11 +339,6 @@ mat-card {
             input.mat-mdc-input-element {
                 font-size: 14px;
             }
-        }
-
-        .export-button {
-            height: 44px;
-            width: 100%; // Make it full width on mobile if it wraps, or keep auto
         }
     }
 
@@ -353,10 +372,6 @@ mat-card {
             input.mat-mdc-input-element {
                 font-size: 13px;
             }
-        }
-
-        .export-button {
-            height: 40px;
         }
     }
 }
