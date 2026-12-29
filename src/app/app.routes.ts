@@ -27,6 +27,7 @@ import { UnlockUser } from './features/sap/unlock-user/unlock-user';
 import { ListaMateriales } from './features/asuntos-regulatorios/lista-materiales/lista-materiales';
 import { MiCuenta } from './features/sap/mi-cuenta/mi-cuenta';
 import { ClaveImpresora } from './features/sap/clave-impresora/clave-impresora';
+import { GestionApiKeys } from './features/settings/gestion-api-keys/gestion-api-keys';
 import { Inicio } from './features/inicio/inicio';
 
 export const routes: Routes = [
@@ -55,6 +56,7 @@ export const routes: Routes = [
     { path: 'lista-de-materiales', component: ListaMateriales, title: 'Lista de Materiales', canActivate: [AuthGuard] },
     { path: 'mi-cuenta', component: MiCuenta, title: 'Mi Cuenta', canActivate: [AuthGuard] },
     { path: 'sap/claves-impresoras', component: ClaveImpresora, title: 'Claves de Impresoras', canActivate: [AuthGuard, ticsGuard] },
+    { path: 'configuracion/api-keys', component: GestionApiKeys, title: 'Gestión de API Keys', canActivate: [AuthGuard, ticsGuard] },
     { path: 'unauthorized', component: Unauthorized, title: 'No Autorizado', canActivate: [AuthGuard] },
 
     // Ruta para manejar páginas no encontradas

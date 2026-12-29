@@ -1,0 +1,402 @@
+@if (isLoading() && apiKeys().length === 0) {
+<app-loader-page message="Cargando API Keys..." icon="vpn_key" />
+}
+
+<section class="lista-api-keys">
+  <div class="toolbar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-label>Buscar por nombre, prefijo, ambiente o creador</mat-label>
+      <input
+        matInput
+        [formControl]="searchControl"
+        placeholder="Ej: App Ventas SFA, 1999295F, dev..."
+      />
+      <mat-icon matPrefix>search</mat-icon>
+      @if (searchControl.value) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="limpiarBusqueda()"
+        aria-label="Limpiar búsqueda"
+        matTooltip="Limpiar búsqueda"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+      }
+    </mat-form-field>
+
+    <div class="toolbar-actions">
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        (click)="abrirModalCrear()"
+      >
+        <mat-icon>add</mat-icon>
+        <span>Nueva API Key</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="abrirModalValidar()"
+      >
+        <mat-icon>verified_user</mat-icon>
+        <span>Probar API Key</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        color="primary"
+        type="button"
+        (click)="cargarApiKeys()"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+        } @else {
+        <mat-icon>refresh</mat-icon>
+        }
+        <span>Recargar</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="ambiente-chips">
+      <span class="filter-label">Ambiente:</span>
+      <mat-chip-listbox
+        aria-label="Filtrar API Keys por ambiente"
+        [value]="filtroAmbiente()"
+        (change)="onFiltroAmbienteChange($event)"
+      >
+        @for (amb of ambientesDisponibles(); track amb) {
+        <mat-chip-option [value]="amb">
+          {{ amb === 'TODOS' ? 'Todos' : amb }}
+        </mat-chip-option>
+        }
+      </mat-chip-listbox>
+    </div>
+
+    <div class="summary-counters">
+      <span class="counter counter-total">
+        Total: <strong>{{ apiKeys().length }}</strong>
+      </span>
+      <span class="counter counter-activas">
+        Activas: <strong>{{ totalActivas() }}</strong>
+      </span>
+      <span class="counter counter-inactivas">
+        Inactivas: <strong>{{ totalInactivas() }}</strong>
+      </span>
+    </div>
+  </div>
+
+  @if (errorMessage() && apiKeys().length === 0) {
+  <div class="error-state" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage() }}</p>
+    <button mat-raised-button color="primary" type="button" (click)="cargarApiKeys()">
+      <mat-icon>refresh</mat-icon>
+      Reintentar
+    </button>
+  </div>
+  } @else if (!isLoading() && apiKeysFiltradas().length === 0) {
+  <div class="empty-state">
+    <mat-icon>inbox</mat-icon>
+    @if (apiKeys().length === 0) {
+    <p>No hay API Keys registradas.</p>
+    } @else {
+    <p>No se encontraron API Keys con los filtros aplicados.</p>
+    }
+  </div>
+  } @else if (apiKeysFiltradas().length > 0) {
+  <div tabindex="0" role="region" aria-label="Lista de API Keys" class="table-wrapper">
+    <table class="api-keys-table">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Prefijo</th>
+          <th scope="col">Ambiente</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Último uso</th>
+          <th scope="col">Expira</th>
+          <th scope="col">Creación</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of apiKeysFiltradas(); track item.ID) {
+        @let estado = getEstado(item);
+        <tr>
+          <th scope="row" class="cell-nombre">
+            <div class="nombre-title">{{ item.NOMBRE }}</div>
+            @if (item.DESCRIPCION) {
+            <div class="nombre-desc" [matTooltip]="item.DESCRIPCION">{{ item.DESCRIPCION }}</div>
+            }
+          </th>
+
+          <td>
+            <code class="prefix-badge">{{ item.KEY_PREFIX }}…</code>
+          </td>
+
+          <td>
+            <span class="ambiente-badge" [attr.data-ambiente]="item.AMBIENTE.toLowerCase()">
+              {{ item.AMBIENTE }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="estado-badge"
+              [class.activa]="estado === 'ACTIVA'"
+              [class.expirada]="estado === 'EXPIRADA'"
+              [class.revocada]="estado === 'REVOCADA'"
+              [matTooltip]="
+                estado === 'REVOCADA' && item.MOTIVO_REVOCACION
+                  ? 'Motivo: ' + item.MOTIVO_REVOCACION
+                  : ''
+              "
+            >
+              {{ getEstadoLabel(estado) }}
+            </span>
+          </td>
+
+          <td class="cell-meta">
+            <div>{{ formatearFecha(item.ULTIMO_USO, 'Nunca') }}</div>
+            @if (item.ULTIMA_IP) {
+            <small class="meta-sub">{{ item.ULTIMA_IP }}</small>
+            }
+          </td>
+
+          <td class="cell-meta">
+            <span>{{ formatearFecha(item.EXPIRA_EN, 'No expira') }}</span>
+          </td>
+
+          <td class="cell-meta">
+            <div>{{ formatearFecha(item.CREADO_EN) }}</div>
+            @if (item.CREADO_POR) {
+            <small class="meta-sub">por {{ item.CREADO_POR }}</small>
+            }
+          </td>
+
+          <td>
+            <div class="acciones-cell">
+              <button
+                mat-icon-button
+                color="primary"
+                type="button"
+                (click)="abrirModalEditar(item)"
+                [disabled]="procesandoId() === item.ID"
+                matTooltip="Editar API Key"
+                [attr.aria-label]="'Editar ' + item.NOMBRE"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              @if (item.ACTIVO) {
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                (click)="abrirModalRevocar(item)"
+                [disabled]="procesandoId() === item.ID"
+                matTooltip="Revocar API Key"
+                [attr.aria-label]="'Revocar ' + item.NOMBRE"
+              >
+                <mat-icon>block</mat-icon>
+              </button>
+              } @else {
+              <button
+                mat-icon-button
+                color="primary"
+                type="button"
+                (click)="reactivarApiKey(item)"
+                [disabled]="procesandoId() === item.ID"
+                matTooltip="Reactivar API Key"
+                [attr.aria-label]="'Reactivar ' + item.NOMBRE"
+              >
+                <mat-icon>restore</mat-icon>
+              </button>
+              }
+
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                (click)="eliminarApiKey(item)"
+                [disabled]="procesandoId() === item.ID"
+                matTooltip="Eliminar permanentemente"
+                [attr.aria-label]="'Eliminar ' + item.NOMBRE"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</section>
+
+<!-- Modal Crear / Editar API Key -->
+<app-modal
+  [isOpen]="isFormModalOpen()"
+  [title]="apiKeyEditando() ? 'Editar API Key' : 'Nueva API Key'"
+  [subtitle]="
+    bloqueoCierreModalCrear()
+      ? 'Copia y guarda la clave antes de cerrar esta ventana'
+      : (apiKeyEditando() ? 'Actualiza los metadatos de la llave seleccionada' : 'Configura y genera una nueva API Key')
+  "
+  maxWidth="620px"
+  [closeOnBackdropClick]="!bloqueoCierreModalCrear()"
+  [showCloseButton]="!bloqueoCierreModalCrear()"
+  (close)="cerrarModalForm()"
+  (backdropClick)="cerrarModalForm()"
+>
+  @if (isFormModalOpen()) {
+  <app-form-api-key
+    [apiKeyToEdit]="apiKeyEditando()"
+    (guardado)="onApiKeyGuardada()"
+    (cancelar)="cerrarModalForm()"
+    (claveGeneradaVisibleChange)="onClaveGeneradaVisibleChange($event)"
+  />
+  }
+</app-modal>
+
+<!-- Modal Revocar API Key -->
+<app-modal
+  [isOpen]="isRevocarModalOpen()"
+  title="Revocar API Key"
+  maxWidth="520px"
+  [loading]="procesandoRevocacion()"
+  (close)="cerrarModalRevocar()"
+  (backdropClick)="cerrarModalRevocar()"
+>
+  @if (apiKeyRevocando(); as revocando) {
+  <div class="modal-form-content">
+    <p class="revoke-summary">
+      Vas a revocar la API Key <strong>{{ revocando.NOMBRE }}</strong>
+      (<code class="prefix-badge">{{ revocando.KEY_PREFIX }}…</code>). Dejará de funcionar de
+      inmediato, pero podrás reactivarla más adelante si es necesario.
+    </p>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Motivo de revocación (opcional)</mat-label>
+      <textarea
+        matInput
+        [(ngModel)]="motivoRevocacion"
+        rows="3"
+        maxlength="255"
+        placeholder="Ej: Rotación programada de credenciales"
+      ></textarea>
+      <mat-hint align="end">{{ motivoRevocacion.length }}/255</mat-hint>
+    </mat-form-field>
+
+    <div class="modal-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="cerrarModalRevocar()"
+        [disabled]="procesandoRevocacion()"
+      >
+        Cancelar
+      </button>
+      <button
+        mat-raised-button
+        color="warn"
+        type="button"
+        (click)="confirmarRevocacion()"
+        [disabled]="procesandoRevocacion()"
+      >
+        @if (procesandoRevocacion()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+        } @else {
+        <mat-icon>block</mat-icon>
+        }
+        <span>Revocar API Key</span>
+      </button>
+    </div>
+  </div>
+  }
+</app-modal>
+
+<!-- Modal Probar / Validar API Key -->
+<app-modal
+  [isOpen]="isValidarModalOpen()"
+  title="Probar / Validar API Key"
+  subtitle="Verifica si una clave está activa, vigente y opcionalmente si pertenece a un ambiente"
+  maxWidth="560px"
+  (close)="cerrarModalValidar()"
+  (backdropClick)="cerrarModalValidar()"
+>
+  <div class="modal-form-content">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>API Key</mat-label>
+      <input
+        matInput
+        [(ngModel)]="claveAValidar"
+        placeholder="Pega la API Key a verificar"
+        autocomplete="off"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Ambiente (opcional)</mat-label>
+      <mat-select [(ngModel)]="ambienteValidar">
+        <mat-option value="">Cualquier ambiente</mat-option>
+        @for (amb of ambientesFiltroValidacion; track amb) {
+        <mat-option [value]="amb">{{ amb }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (resultadoValidacion(); as res) {
+    <div
+      class="validation-result"
+      role="status"
+      [class.valid]="res.valid"
+      [class.invalid]="!res.valid"
+    >
+      <mat-icon aria-hidden="true">{{ res.valid ? 'check_circle' : 'cancel' }}</mat-icon>
+      <div class="result-body">
+        <strong>{{ res.valid ? 'Válida' : 'Inválida' }}</strong>
+        <p>{{ res.message }}</p>
+        @if (res.record) {
+        <small>
+          {{ res.record.NOMBRE }} · Prefijo: <code>{{ res.record.KEY_PREFIX }}…</code> · Ambiente:
+          <strong>{{ res.record.AMBIENTE }}</strong>
+        </small>
+        }
+      </div>
+    </div>
+    }
+
+    <div class="modal-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="cerrarModalValidar()"
+        [disabled]="validandoClave()"
+      >
+        Cerrar
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        (click)="ejecutarValidacion()"
+        [disabled]="validandoClave()"
+      >
+        @if (validandoClave()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+        } @else {
+        <mat-icon>verified_user</mat-icon>
+        }
+        <span>Validar</span>
+      </button>
+    </div>
+  </div>
+</app-modal>

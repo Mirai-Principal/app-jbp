@@ -110,7 +110,7 @@ export class NavbarMenuService {
                 icon: 'settings',
                 children: [
                     { name: 'Claves de Impresoras', icon: 'print', url: '/sap/claves-impresoras', visible: modulos.tics },
-                       
+                    { name: 'Gestión de API Keys', icon: 'vpn_key', url: '/configuracion/api-keys', visible: modulos.tics },
                 ],
                 visible: modulos.tics
             }

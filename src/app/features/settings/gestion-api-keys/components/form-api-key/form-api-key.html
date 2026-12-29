@@ -1,0 +1,144 @@
+@if (claveGenerada(); as creada) {
+<div class="generated-key-view">
+  <div class="warning-banner" role="alert">
+    <mat-icon aria-hidden="true">warning</mat-icon>
+    <div class="warning-text">
+      <strong>¡Guarda esta API Key ahora!</strong>
+      <p>
+        Debes copiarla y almacenarla en un lugar seguro. Esta clave se muestra
+        <strong>una sola vez</strong> y no podrá volver a consultarse. En caso de pérdida, deberás
+        generar una nueva API Key.
+      </p>
+    </div>
+  </div>
+
+  @if (creada.record) {
+  <div class="created-meta">
+    <span class="meta-item">
+      <span class="meta-label">Nombre:</span>
+      <strong>{{ creada.record.NOMBRE }}</strong>
+    </span>
+    <span class="meta-item">
+      <span class="meta-label">Ambiente:</span>
+      <span class="ambiente-chip">{{ creada.record.AMBIENTE }}</span>
+    </span>
+  </div>
+  }
+
+  <div class="key-display-box">
+    <code id="generated-api-key" class="key-value">{{ creada.apiKey }}</code>
+
+    <div class="copy-control">
+      <button
+        type="button"
+        class="copy-btn"
+        [attr.data-copied]="copyState() === 'copied' ? '' : null"
+        [attr.data-failed]="copyState() === 'failed' ? '' : null"
+        (click)="copiarApiKey()"
+      >
+        <mat-icon aria-hidden="true">
+          @if (copyState() === 'copied') {
+          check
+          } @else if (copyState() === 'failed') {
+          error_outline
+          } @else {
+          content_copy
+          }
+        </mat-icon>
+        <span>
+          @if (copyState() === 'copied') {
+          ¡Copiada!
+          } @else if (copyState() === 'failed') {
+          Error al copiar
+          } @else {
+          Copiar API Key
+          }
+        </span>
+      </button>
+      <span
+        class="copy-status"
+        role="status"
+        [class.visible]="copyStatusMessage() !== ''"
+        [class.copied]="copyState() === 'copied'"
+        [class.failed]="copyState() === 'failed'"
+      >
+        {{ copyStatusMessage() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="form-actions generated-actions">
+    <button mat-raised-button color="primary" type="button" (click)="cerrarDespuesDeCrear()">
+      <mat-icon aria-hidden="true">check_circle</mat-icon>
+      Entendido, ya la guardé
+    </button>
+  </div>
+</div>
+} @else {
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="api-key-form" novalidate>
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Nombre</mat-label>
+    <input
+      matInput
+      formControlName="nombre"
+      placeholder="Ej: App Ventas SFA"
+      maxlength="100"
+      required
+    />
+    @if (form.controls.nombre.hasError('required') && form.controls.nombre.touched) {
+    <mat-error>El nombre es obligatorio.</mat-error>
+    } @else if (form.controls.nombre.hasError('maxlength')) {
+    <mat-error>Máximo 100 caracteres.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Descripción (opcional)</mat-label>
+    <textarea
+      matInput
+      formControlName="descripcion"
+      rows="3"
+      maxlength="255"
+      placeholder="¿Para qué sistema o equipo se usará esta API Key?"
+    ></textarea>
+    <mat-hint align="end">{{ form.controls.descripcion.value.length }}/255</mat-hint>
+    @if (form.controls.descripcion.hasError('maxlength')) {
+    <mat-error>Máximo 255 caracteres.</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="form-row">
+    <mat-form-field appearance="outline">
+      <mat-label>Ambiente</mat-label>
+      <mat-select formControlName="ambiente" required>
+        @for (amb of ambientes; track amb) {
+        <mat-option [value]="amb">{{ amb }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.ambiente.hasError('required') && form.controls.ambiente.touched) {
+      <mat-error>Selecciona un ambiente.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de expiración (opcional)</mat-label>
+      <input matInput type="date" formControlName="expiraEn" />
+      <mat-hint>Déjalo vacío si no debe expirar</mat-hint>
+    </mat-form-field>
+  </div>
+
+  <div class="form-actions">
+    <button mat-stroked-button type="button" (click)="onCancelar()" [disabled]="guardando()">
+      Cancelar
+    </button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="guardando()">
+      @if (guardando()) {
+      <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+      } @else {
+      <mat-icon aria-hidden="true">{{ esEdicion ? 'save' : 'vpn_key' }}</mat-icon>
+      }
+      <span>{{ esEdicion ? 'Guardar cambios' : 'Generar API Key' }}</span>
+    </button>
+  </div>
+</form>
+}
