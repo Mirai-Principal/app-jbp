@@ -9,9 +9,19 @@
 }
 
 .table-container {
+    --scrollbar-thumb: #{$primary};
+    --scrollbar-track: #{$gray-100};
+
     overflow-x: auto;
     overflow-y: hidden;
     width: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+    &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: -2px;
+    }
 
     table {
         tr {
@@ -21,6 +31,9 @@
         }
 
         th {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 1;
             background: $gradient-light !important;
         }
     }
@@ -41,24 +54,26 @@
             max-width: 100%; // Use full width of padded parent
             margin: 0;
         }
+    }
+}
 
-        &::-webkit-scrollbar {
-            height: 6px;
-        }
+@supports not (scrollbar-color: auto) {
+    .table-container {
+        scrollbar-width: auto;
+    }
 
-        &::-webkit-scrollbar-track {
-            background: $gray-100;
-            border-radius: 3px;
-        }
+    .table-container::-webkit-scrollbar {
+        height: 6px;
+    }
 
-        &::-webkit-scrollbar-thumb {
-            background: $primary-alpha-60;
-            border-radius: 3px;
+    .table-container::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+        border-radius: 3px;
+    }
 
-            &:hover {
-                background: $primary-alpha-80;
-            }
-        }
+    .table-container::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 3px;
     }
 }
 

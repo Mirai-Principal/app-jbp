@@ -1,6 +1,15 @@
 @if (isOpen) {
 <div class="modal-overlay" (mousedown)="onMouseDown($event)" (mouseup)="onMouseUp($event)">
-    <div class="modal-content" [style.max-width]="maxWidth" [style.max-height]="maxHeight"
+    <div
+        #modalContent
+        tabindex="-1"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="title ? titleId : null"
+        [attr.aria-label]="!title ? 'Diálogo modal' : null"
+        class="modal-content"
+        [style.max-width]="maxWidth"
+        [style.max-height]="maxHeight"
         (click)="$event.stopPropagation()">
 
         <!-- Header -->
@@ -8,7 +17,7 @@
         <div class="modal-header">
             <div class="header-content">
                 @if (title) {
-                <h2 class="modal-title">{{ title }}</h2>
+                <h2 [id]="titleId" class="modal-title">{{ title }}</h2>
                 }
                 @if (subtitle) {
                 <p class="modal-subtitle">{{ subtitle }}</p>
@@ -16,8 +25,8 @@
             </div>
 
             @if (showCloseButton) {
-            <button class="close-button" (click)="onClose()" [disabled]="loading">
-                ✕
+            <button type="button" class="close-button" (click)="onClose()" [disabled]="loading" aria-label="Cerrar">
+                <span aria-hidden="true">✕</span>
             </button>
             }
         </div>

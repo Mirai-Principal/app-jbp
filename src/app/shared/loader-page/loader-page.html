@@ -1,17 +1,17 @@
-<div class="loader-overlay" [style.background-color]="backgroundColor">
+<div class="loader-overlay" [style.--loader-light-bg]="backgroundColor">
     <div class="loader-container">
         <div class="loader-content">
             <!-- Logo or Icon -->
             @if (showLogo) {
             <div class="logo-section">
-                <mat-icon class="logo-icon">{{ icon }}</mat-icon>
+                <mat-icon class="logo-icon" aria-hidden="true">{{ icon }}</mat-icon>
             </div>
             }
 
             <!-- Loading Message -->
             <div class="message-section">
                 <h2 class="loading-title">{{ message }}</h2>
-                <div class="loading-dots">
+                <div class="loading-dots" aria-hidden="true">
                     <span class="dot"></span>
                     <span class="dot"></span>
                     <span class="dot"></span>

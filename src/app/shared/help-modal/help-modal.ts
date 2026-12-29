@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, Input, signal } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -15,6 +15,9 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrl: './help-modal.scss'
 })
 export class HelpModal {
+  private static nextId = 0;
+
+  readonly titleId = `help-modal-title-${++HelpModal.nextId}`;
   isOpen = signal(false);
 
   @Input() title = '¿Cómo usar?';
@@ -23,18 +26,55 @@ export class HelpModal {
   @Input() helpContent = '';
   @Input() maxWidth = '720px';
 
-  openModal() {
+  @ViewChild('helpDialog') private helpDialogRef?: ElementRef<HTMLDialogElement>;
+  private pressedOutside = false;
+
+  openModal(): void {
+    const dialog = this.helpDialogRef?.nativeElement;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
     this.isOpen.set(true);
   }
 
-  closeModal() {
+  closeModal(): void {
+    const dialog = this.helpDialogRef?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
+    }
     this.isOpen.set(false);
   }
 
-  @HostListener('document:keydown.escape')
-  onEscapeKey() {
-    if (this.isOpen()) {
-      this.closeModal();
+  onDialogClose(): void {
+    this.isOpen.set(false);
+  }
+
+  onDialogPointerDown(event: PointerEvent): void {
+    if ('closedBy' in HTMLDialogElement.prototype) {
+      return;
     }
+    const dialog = this.helpDialogRef?.nativeElement;
+    this.pressedOutside = dialog ? this.isOutsideDialog(event, dialog) : false;
+  }
+
+  onDialogPointerUp(event: PointerEvent): void {
+    if ('closedBy' in HTMLDialogElement.prototype) {
+      return;
+    }
+    const dialog = this.helpDialogRef?.nativeElement;
+    if (dialog && this.pressedOutside && this.isOutsideDialog(event, dialog)) {
+      dialog.close();
+    }
+    this.pressedOutside = false;
+  }
+
+  private isOutsideDialog(event: PointerEvent, dialog: HTMLDialogElement): boolean {
+    const rect = dialog.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
   }
 }

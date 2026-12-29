@@ -11,6 +11,7 @@
     justify-content: center;
     align-items: center;
     z-index: 1000;
+    overscroll-behavior: contain;
     animation: fadeIn 0.3s ease-out;
 }
 
@@ -22,8 +23,13 @@
     width: 90%;
     max-height: 80vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     position: relative;
     animation: slideIn 0.3s ease-out;
+
+    &:focus {
+        outline: none;
+    }
 }
 
 .modal-header {
@@ -71,6 +77,11 @@
     &:hover:not(:disabled) {
         color: $primary;
         background-color: $gray-100;
+    }
+
+    &:focus-visible {
+        outline: 3px solid $primary;
+        outline-offset: 2px;
     }
 
     &:disabled {
@@ -166,5 +177,12 @@
 
     .modal-title {
         font-size: 1.1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-overlay,
+    .modal-content {
+        animation: none;
     }
 }

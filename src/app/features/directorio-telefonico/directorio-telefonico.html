@@ -11,7 +11,9 @@
                 <input matInput [formControl]="txtSearch" autofocus
                     placeholder="Buscar contacto, departamento o planta..."
                     aria-label="Buscar en directorio telefónico">
-                <mat-icon matSuffix *ngIf="txtSearch.value" class="clear-icon" (click)="clearSearch()">clear</mat-icon>
+                <button mat-icon-button matSuffix type="button" *ngIf="txtSearch.value" class="clear-btn" (click)="clearSearch()" aria-label="Limpiar búsqueda">
+                    <mat-icon aria-hidden="true">clear</mat-icon>
+                </button>
             </mat-form-field>
             <div class="export-actions">
                 <button mat-flat-button color="primary" type="button" class="btn-nuevo" (click)="openContactoDialog()" *ngIf="hasTicsAccess">
@@ -28,20 +30,21 @@
                 </button>
             </div>
         </div>
-        <div class="table-container">
+        <span class="visually-hidden" role="status">{{ sortStatusMessage }}</span>
+        <div class="table-container" tabindex="0" role="region" aria-label="Directorio telefónico">
             
             <table mat-table [dataSource]="contactosFiltered" class="enhanced-table">
                 <ng-container matColumnDef="CONTACTO">
-                    <th mat-header-cell *matHeaderCellDef class="table-header" (click)="sortByColumn('CONTACTO')">
-                        <div class="header-cell">
-                            <mat-icon class="header-icon">person</mat-icon>
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="table-header" [attr.aria-sort]="getAriaSort('CONTACTO')">
+                        <button type="button" class="header-cell sort-header-btn" (click)="sortByColumn('CONTACTO')" aria-description="Ordenable">
+                            <mat-icon class="header-icon" aria-hidden="true">person</mat-icon>
                             <span>Contacto</span>
-                            <mat-icon class="sort-indicator" [class.active]="activeSortColumn === 'CONTACTO'"
+                            <mat-icon class="sort-indicator" aria-hidden="true" [class.active]="activeSortColumn === 'CONTACTO'"
                                 [class.inactive]="activeSortColumn !== 'CONTACTO'">
                                 {{activeSortColumn === 'CONTACTO' ? (sortDirection === 'asc' ? 'arrow_upward' :
                                 'arrow_downward') : 'arrow_upward'}}
                             </mat-icon>
-                        </div>
+                        </button>
                     </th>
                     <td mat-cell *matCellDef="let item" class="table-cell">
                         <div class="cell-content">
@@ -50,16 +53,16 @@
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="Ext">
-                    <th mat-header-cell *matHeaderCellDef class="table-header" (click)="sortByColumn('Ext')">
-                        <div class="header-cell">
-                            <mat-icon class="header-icon">phone</mat-icon>
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="table-header" [attr.aria-sort]="getAriaSort('Ext')">
+                        <button type="button" class="header-cell sort-header-btn" (click)="sortByColumn('Ext')" aria-description="Ordenable">
+                            <mat-icon class="header-icon" aria-hidden="true">phone</mat-icon>
                             <span>Extensión</span>
-                            <mat-icon class="sort-indicator" [class.active]="activeSortColumn === 'Ext'"
+                            <mat-icon class="sort-indicator" aria-hidden="true" [class.active]="activeSortColumn === 'Ext'"
                                 [class.inactive]="activeSortColumn !== 'Ext'">
                                 {{activeSortColumn === 'Ext' ? (sortDirection === 'asc' ? 'arrow_upward' :
                                 'arrow_downward') : 'arrow_upward'}}
                             </mat-icon>
-                        </div>
+                        </button>
                     </th>
                     <td mat-cell *matCellDef="let item" class="table-cell">
                         <div class="cell-content">
@@ -68,16 +71,16 @@
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="DEPARTAMENTO">
-                    <th mat-header-cell *matHeaderCellDef class="table-header" (click)="sortByColumn('DEPARTAMENTO')">
-                        <div class="header-cell">
-                            <mat-icon class="header-icon">business</mat-icon>
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="table-header" [attr.aria-sort]="getAriaSort('DEPARTAMENTO')">
+                        <button type="button" class="header-cell sort-header-btn" (click)="sortByColumn('DEPARTAMENTO')" aria-description="Ordenable">
+                            <mat-icon class="header-icon" aria-hidden="true">business</mat-icon>
                             <span>Departamento</span>
-                            <mat-icon class="sort-indicator" [class.active]="activeSortColumn === 'DEPARTAMENTO'"
+                            <mat-icon class="sort-indicator" aria-hidden="true" [class.active]="activeSortColumn === 'DEPARTAMENTO'"
                                 [class.inactive]="activeSortColumn !== 'DEPARTAMENTO'">
                                 {{activeSortColumn === 'DEPARTAMENTO' ? (sortDirection === 'asc' ? 'arrow_upward' :
                                 'arrow_downward') : 'arrow_upward'}}
                             </mat-icon>
-                        </div>
+                        </button>
                     </th>
                     <td mat-cell *matCellDef="let item" class="table-cell">
                         <div class="cell-content">
@@ -86,16 +89,16 @@
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="PLANTA">
-                    <th mat-header-cell *matHeaderCellDef class="table-header" (click)="sortByColumn('PLANTA')">
-                        <div class="header-cell">
-                            <mat-icon class="header-icon">location_on</mat-icon>
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="table-header" [attr.aria-sort]="getAriaSort('PLANTA')">
+                        <button type="button" class="header-cell sort-header-btn" (click)="sortByColumn('PLANTA')" aria-description="Ordenable">
+                            <mat-icon class="header-icon" aria-hidden="true">location_on</mat-icon>
                             <span>Planta</span>
-                            <mat-icon class="sort-indicator" [class.active]="activeSortColumn === 'PLANTA'"
+                            <mat-icon class="sort-indicator" aria-hidden="true" [class.active]="activeSortColumn === 'PLANTA'"
                                 [class.inactive]="activeSortColumn !== 'PLANTA'">
                                 {{activeSortColumn === 'PLANTA' ? (sortDirection === 'asc' ? 'arrow_upward' :
                                 'arrow_downward') : 'arrow_upward'}}
                             </mat-icon>
-                        </div>
+                        </button>
                     </th>
                     <td mat-cell *matCellDef="let item" class="table-cell">
                         <div class="cell-content">
@@ -105,18 +108,18 @@
                 </ng-container>
 
                 <ng-container matColumnDef="ACCIONES">
-                    <th mat-header-cell *matHeaderCellDef class="table-header action-header">
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="table-header action-header">
                         <div class="header-cell" style="justify-content: center;">
-                            <mat-icon class="header-icon">settings</mat-icon>
+                            <mat-icon class="header-icon" aria-hidden="true">settings</mat-icon>
                             <span>Acciones</span>
                         </div>
                     </th>
                     <td mat-cell *matCellDef="let item" class="table-cell action-cell" style="text-align: center; white-space: nowrap;">
-                        <button mat-icon-button color="primary" (click)="openContactoDialog(item)" title="Editar contacto">
-                            <mat-icon>edit</mat-icon>
+                        <button mat-icon-button type="button" color="primary" (click)="openContactoDialog(item)" [attr.aria-label]="'Editar contacto ' + item.CONTACTO" title="Editar contacto">
+                            <mat-icon aria-hidden="true">edit</mat-icon>
                         </button>
-                        <button mat-icon-button color="warn" (click)="deleteContacto(item)" title="Eliminar contacto">
-                            <mat-icon>delete</mat-icon>
+                        <button mat-icon-button type="button" color="warn" (click)="deleteContacto(item)" [attr.aria-label]="'Eliminar contacto ' + item.CONTACTO" title="Eliminar contacto">
+                            <mat-icon aria-hidden="true">delete</mat-icon>
                         </button>
                     </td>
                 </ng-container>
@@ -127,3 +130,45 @@
         </div>
     </mat-card-content>
 </mat-card>
+
+<app-help-modal buttonText="¿Cómo usar?" icon="help_outline">
+    <h3>Directorio Telefónico</h3>
+    <p>Esta pantalla te permite consultar las extensiones telefónicas del personal organizadas por
+        contacto, departamento y planta.</p>
+
+    <h4>Búsqueda y Ordenamiento</h4>
+    <ul>
+        <li><strong>Buscador:</strong> Escribe en el campo de búsqueda para filtrar en tiempo real por
+            nombre de contacto, extensión, departamento o planta. Usa el botón (<mat-icon
+                aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">clear</mat-icon>)
+            para limpiar el filtro.</li>
+        <li><strong>Ordenamiento:</strong> Haz clic en los encabezados de columna (<em>Contacto</em>,
+            <em>Extensión</em>, <em>Departamento</em> o <em>Planta</em>) para ordenar la tabla de forma
+            ascendente o descendente.</li>
+    </ul>
+
+    <h4>Exportación</h4>
+    <ul>
+        <li><strong>Excel y PDF:</strong> Puedes descargar el listado del directorio usando los botones
+            <strong>Excel</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">table_view</mat-icon>)
+            o <strong>PDF</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">picture_as_pdf</mat-icon>).</li>
+    </ul>
+
+    @if (hasTicsAccess) {
+    <h4>Administración de Contactos</h4>
+    <ul>
+        <li><strong>Nuevo Contacto</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">person_add</mat-icon>):
+            Abre el formulario para registrar un nuevo contacto en el directorio.</li>
+        <li><strong>Editar</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">edit</mat-icon>):
+            Modifica los datos de un contacto desde la columna <em>Acciones</em>.</li>
+        <li><strong>Eliminar</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">delete</mat-icon>):
+            Elimina el contacto seleccionado previa confirmación.</li>
+    </ul>
+    }
+</app-help-modal>

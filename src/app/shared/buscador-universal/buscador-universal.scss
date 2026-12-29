@@ -56,27 +56,34 @@
 }
 
 .results-list {
+  --scrollbar-thumb: #6b7280;
+  --scrollbar-track: #f1f1f1;
+
   max-height: 40vh;
   overflow-y: auto;
   padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-.results-list::-webkit-scrollbar {
-  width: 6px;
-}
+@supports not (scrollbar-color: auto) {
+  .results-list {
+    scrollbar-width: auto;
+  }
 
-.results-list::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
+  .results-list::-webkit-scrollbar {
+    width: 6px;
+  }
 
-.results-list::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
+  .results-list::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 3px;
+  }
 
-.results-list::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+  .results-list::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 3px;
+  }
 }
 
 // Result cards

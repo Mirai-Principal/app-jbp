@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, LOCALE_ID } from '@angular/core';
-import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
+import { provideRouter, TitleStrategy, withComponentInputBinding, withViewTransitions } from '@angular/router';
 
 import { routes } from './app.routes';
 import { registerLocaleData } from '@angular/common';
@@ -17,7 +17,7 @@ registerLocaleData(localeEs, 'es');
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()), //el segundo permite recibir parámetros con input()
+    provideRouter(routes, withComponentInputBinding(), withViewTransitions()), //el segundo permite recibir parámetros con input()
     provideHttpClient(withInterceptors([apiKeyInterceptor])), //proveedor de http para peticiones con interceptor de api-key
     { provide: LOCALE_ID, useValue: 'es' }, //registramos el proveedor de localizacion
     {

@@ -29,12 +29,34 @@ mat-card {
     }
 }
 
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
 .table-container {
+    --scrollbar-thumb: #{$primary};
+    --scrollbar-track: #{$gray-100};
+
     margin-top: 16px;
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 2px 8px $primary-alpha-10;
     width: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+    &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: -2px;
+    }
 
     // Horizontal scroll for mobile
     @media (max-width: 768px) {
@@ -53,24 +75,26 @@ mat-card {
             max-width: 100%; // Use full width of padded parent
             margin: 0;
         }
+    }
+}
 
-        &::-webkit-scrollbar {
-            height: 6px;
-        }
+@supports not (scrollbar-color: auto) {
+    .table-container {
+        scrollbar-width: auto;
+    }
 
-        &::-webkit-scrollbar-track {
-            background: $gray-100;
-            border-radius: 3px;
-        }
+    .table-container::-webkit-scrollbar {
+        height: 6px;
+    }
 
-        &::-webkit-scrollbar-thumb {
-            background: $primary-alpha-60;
-            border-radius: 3px;
+    .table-container::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+        border-radius: 3px;
+    }
 
-            &:hover {
-                background: $primary-alpha-80;
-            }
-        }
+    .table-container::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 3px;
     }
 }
 
@@ -101,10 +125,13 @@ mat-card {
             font-size: 12px;
             letter-spacing: 0.5px;
             border: none;
-            cursor: pointer;
             user-select: none;
             transition: all 0.2s ease;
             position: relative;
+
+            &:has(> .sort-header-btn) {
+                padding: 0;
+            }
 
             &:hover {
                 background-color: rgba(255, 255, 255, 0.1);
@@ -113,6 +140,25 @@ mat-card {
 
             &:active {
                 transform: translateY(0);
+            }
+
+            .sort-header-btn {
+                padding: 16px 12px;
+                min-block-size: 24px;
+                border: 0;
+                background: transparent;
+                color: inherit;
+                font: inherit;
+                text-transform: inherit;
+                letter-spacing: inherit;
+                text-align: left;
+                cursor: pointer;
+
+                &:focus-visible {
+                    outline: 2px solid $primary;
+                    outline-offset: -2px;
+                    border-radius: 4px;
+                }
             }
 
             .header-cell {
@@ -242,15 +288,8 @@ mat-card {
             transition: all 0.2s ease;
         }
 
-        .clear-icon {
+        .clear-btn {
             color: $gray-500;
-            font-size: 18px;
-            width: 18px;
-            height: 18px;
-            margin-left: 8px;
-            cursor: pointer;
-            border-radius: 50%;
-            padding: 2px;
             transition: all 0.2s ease;
 
             &:hover {
@@ -383,6 +422,14 @@ mat-card {
             padding: 12px 8px;
             font-size: 11px;
 
+            &:has(> .sort-header-btn) {
+                padding: 0;
+            }
+
+            .sort-header-btn {
+                padding: 12px 8px;
+            }
+
             .header-cell .header-icon {
                 font-size: 16px;
                 width: 16px;
@@ -426,6 +473,14 @@ mat-card {
         .header-row .table-header {
             padding: 8px 4px;
             font-size: 10px;
+
+            &:has(> .sort-header-btn) {
+                padding: 0;
+            }
+
+            .sort-header-btn {
+                padding: 8px 4px;
+            }
 
             .header-cell {
                 flex-direction: column;

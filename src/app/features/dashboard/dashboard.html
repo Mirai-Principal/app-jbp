@@ -14,6 +14,37 @@
     </mat-card>
 </div>
 
+<app-help-modal buttonText="¿Cómo usar?" icon="help_outline">
+    <h3>Dashboards</h3>
+    <p>Esta pantalla muestra los tableros de indicadores habilitados según los permisos de tu
+        departamento.</p>
+
+    <h4>Consulta y Acceso</h4>
+    <ul>
+        <li><strong>Abrir un dashboard:</strong> Haz clic en el nombre del dashboard en la lista para
+            abrirlo en una nueva pestaña del navegador.</li>
+        <li><strong>Ordenamiento:</strong> Haz clic en los encabezados <em>Dashboard</em> o
+            <em>Departamentos Permitidos</em> para ordenar la tabla de forma ascendente o descendente.</li>
+    </ul>
+
+    @if (ModulosAcceso.tics) {
+    <h4>Administración de Dashboards</h4>
+    <ul>
+        <li><strong>Agregar Dashboard</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">add</mat-icon>):
+            Abre el formulario para registrar un nuevo tablero indicando los <em>Departamentos con acceso</em>,
+            el <em>Nombre del Dashboard</em> y su <em>URL</em>.</li>
+        <li><strong>Editar</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">edit</mat-icon>):
+            Actualiza los departamentos permitidos, el nombre o la URL del dashboard desde la columna
+            <em>Acciones</em>.</li>
+        <li><strong>Eliminar</strong> (<mat-icon aria-hidden="true"
+                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">delete</mat-icon>):
+            Elimina el dashboard seleccionado previa confirmación.</li>
+    </ul>
+    }
+</app-help-modal>
+
 <!-- Modal para agregar/editar dashboard -->
 <app-modal [isOpen]="isOpen()" [title]="editData() ? 'Editar Dashboard' : 'Nuevo Dashboard'"
     [subtitle]="editData() ? 'Modifica los datos del dashboard seleccionado' : 'Completa los datos para crear un nuevo dashboard'"

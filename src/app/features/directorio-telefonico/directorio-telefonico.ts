@@ -16,6 +16,7 @@ import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Header } from '../../shared/header/header';
+import { HelpModal } from '../../shared/help-modal/help-modal';
 import { LoaderPage } from '../../shared/loader-page/loader-page';
 import { MatDialog } from '@angular/material/dialog';
 import { Alert } from '../../shared/alert/alert';
@@ -26,6 +27,7 @@ import { SweetAlertService } from '../../shared/alert/services/sweet-alert.servi
   imports: [
     CommonModule,
     Header,
+    HelpModal,
     MatCardContent,
     MatFormField,
     MatInputModule,
@@ -52,8 +54,10 @@ export class DirectorioTelefonico {
   contactosFiltered!: Observable<Contacto[]>;
 
   // Sorting properties
+  private readonly collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
   activeSortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
+  sortStatusMessage: string = '';
   // Estado de carga
   isLoading = signal(false);
 
@@ -226,6 +230,13 @@ export class DirectorioTelefonico {
     doc.save('Directorio_Telefonico.pdf');
   }
 
+  getAriaSort(column: string): 'ascending' | 'descending' | null {
+    if (this.activeSortColumn !== column) {
+      return null;
+    }
+    return this.sortDirection === 'asc' ? 'ascending' : 'descending';
+  }
+
   sortByColumn(column: string): void {
     // If clicking the same column, toggle direction
     if (this.activeSortColumn === column) {
@@ -236,45 +247,47 @@ export class DirectorioTelefonico {
       this.sortDirection = 'asc';
     }
 
+    const labels: Record<string, string> = {
+      CONTACTO: 'Contacto',
+      Ext: 'Extensión',
+      DEPARTAMENTO: 'Departamento',
+      PLANTA: 'Planta',
+    };
+    this.sortStatusMessage = `Ordenado por ${labels[column] ?? column}, ${this.sortDirection === 'asc' ? 'ascendente' : 'descendente'}`;
+
     // Apply sorting
     this.applySorting();
   }
 
   private applySorting(): void {
+    const factor = this.sortDirection === 'asc' ? 1 : -1;
     const sortedData = [...this.contactos].sort((a, b) => {
-      let aValue: any;
-      let bValue: any;
+      let aValue = '';
+      let bValue = '';
 
       // Get values based on column
       switch (this.activeSortColumn) {
         case 'CONTACTO':
-          aValue = a.CONTACTO?.toLowerCase() || '';
-          bValue = b.CONTACTO?.toLowerCase() || '';
+          aValue = a.CONTACTO || '';
+          bValue = b.CONTACTO || '';
           break;
         case 'Ext':
           aValue = a.Ext?.toString() || '';
           bValue = b.Ext?.toString() || '';
           break;
         case 'DEPARTAMENTO':
-          aValue = a.DEPARTAMENTO?.toLowerCase() || '';
-          bValue = b.DEPARTAMENTO?.toLowerCase() || '';
+          aValue = a.DEPARTAMENTO || '';
+          bValue = b.DEPARTAMENTO || '';
           break;
         case 'PLANTA':
-          aValue = a.PLANTA?.toLowerCase() || '';
-          bValue = b.PLANTA?.toLowerCase() || '';
+          aValue = a.PLANTA || '';
+          bValue = b.PLANTA || '';
           break;
         default:
           return 0;
       }
 
-      // Compare values
-      if (aValue < bValue) {
-        return this.sortDirection === 'asc' ? -1 : 1;
-      }
-      if (aValue > bValue) {
-        return this.sortDirection === 'asc' ? 1 : -1;
-      }
-      return 0;
+      return this.collator.compare(aValue, bValue) * factor;
     });
 
     // Update the filtered data

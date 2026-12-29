@@ -3,30 +3,33 @@
     class="help-floating-btn"
     (click)="openModal()"
     [attr.aria-label]="buttonText">
-    <mat-icon>{{ icon }}</mat-icon>
+    <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
     <span>{{ buttonText }}</span>
 </button>
 
-@if (isOpen()) {
-<div class="help-modal-overlay" (click)="closeModal()">
-    <section class="help-modal-panel" [style.max-width]="maxWidth" (click)="$event.stopPropagation()" role="dialog"
-        aria-modal="true" [attr.aria-label]="title">
-        <header class="help-modal-header">
-            <h2 class="help-modal-title">{{ title }}</h2>
-            <button class="help-modal-close" type="button" (click)="closeModal()" aria-label="Cerrar ayuda">
-                <mat-icon>close</mat-icon>
-            </button>
-        </header>
+<dialog
+    #helpDialog
+    class="help-modal-dialog"
+    [style.max-width]="maxWidth"
+    [attr.closedby]="'any'"
+    [attr.aria-labelledby]="titleId"
+    (close)="onDialogClose()"
+    (pointerdown)="onDialogPointerDown($event)"
+    (pointerup)="onDialogPointerUp($event)">
+    <header class="help-modal-header">
+        <h1 [id]="titleId" class="help-modal-title">{{ title }}</h1>
+        <button class="help-modal-close" type="button" (click)="closeModal()" aria-label="Cerrar ayuda">
+            <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+    </header>
 
-        <div class="help-modal-body">
-            @if (helpContent) {
-            <div class="help-content" [innerHTML]="helpContent"></div>
-            } @else {
-            <div class="help-content">
-                <ng-content></ng-content>
-            </div>
-            }
+    <div class="help-modal-body">
+        @if (helpContent) {
+        <div class="help-content" [innerHTML]="helpContent"></div>
+        } @else {
+        <div class="help-content">
+            <ng-content></ng-content>
         </div>
-    </section>
-</div>
-}
+        }
+    </div>
+</dialog>

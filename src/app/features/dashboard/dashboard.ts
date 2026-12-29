@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DashboardLista } from './components/dashboard-lista/dashboard-lista';
 import { DashboardNuevo } from './components/dashboard-nuevo/dashboard-nuevo';
 import { Header } from "../../shared/header/header";
+import { HelpModal } from "../../shared/help-modal/help-modal";
 import { Modal } from "../../shared/modal/modal";
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,7 +12,7 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [DashboardLista, DashboardNuevo, Header, Modal, MatCard, MatCardContent, MatIconModule, ButtonLoader],
+  imports: [DashboardLista, DashboardNuevo, Header, HelpModal, Modal, MatCard, MatCardContent, MatIconModule, ButtonLoader],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.scss'],
 })

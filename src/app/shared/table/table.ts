@@ -33,6 +33,7 @@ export class Table implements AfterViewInit, OnChanges {
   @Input() pageSize: number = 10;
   @Output() pageChange = new EventEmitter<PageEvent>();
   @Input() cellTemplate: TemplateRef<{ column: TableColumn; element: any }> | null = null;
+  @Input() ariaLabel: string = 'Tabla de datos';
 
   dataSource = new MatTableDataSource<any>([]);
   private previousData: any[] = [];

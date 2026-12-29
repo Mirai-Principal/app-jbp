@@ -1,4 +1,7 @@
  .form-container {
+     --scrollbar-thumb: #6b7280;
+     --scrollbar-track: #f1f1f1;
+
      display: flex;
      flex-direction: column;
      gap: 16px;
@@ -7,6 +10,8 @@
      margin-bottom: 24px;
      max-height: 80vh;
      overflow-y: auto;
+     scrollbar-width: thin;
+     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
  }
 
  .full-width {
@@ -62,22 +67,24 @@
  }
 
  /* Estilos para el scroll */
- .form-container::-webkit-scrollbar {
-     width: 6px;
- }
+ @supports not (scrollbar-color: auto) {
+     .form-container {
+         scrollbar-width: auto;
+     }
 
- .form-container::-webkit-scrollbar-track {
-     background: #f1f1f1;
-     border-radius: 3px;
- }
+     .form-container::-webkit-scrollbar {
+         width: 6px;
+     }
 
- .form-container::-webkit-scrollbar-thumb {
-     background: #c1c1c1;
-     border-radius: 3px;
- }
+     .form-container::-webkit-scrollbar-track {
+         background: var(--scrollbar-track);
+         border-radius: 3px;
+     }
 
- .form-container::-webkit-scrollbar-thumb:hover {
-     background: #a8a8a8;
+     .form-container::-webkit-scrollbar-thumb {
+         background: var(--scrollbar-thumb);
+         border-radius: 3px;
+     }
  }
 
  /* Asegurar que el diálogo tenga espacio suficiente */
